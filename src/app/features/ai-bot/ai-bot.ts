@@ -138,6 +138,7 @@ export class AiBot {
     this.consulta = this.http.post<RespuestaChat>('/api/chat/ask', {
       mensaje, contextoPantalla: this.contexto(), sucursalId: this.workspace.branchId(), preguntasAnteriores: preguntas,
       productosAnteriores, armado: this.pc.context(),
+      historial: anteriores.slice(-6).map(m => ({ rol: m.rol, texto: m.texto.slice(0, 1000) })),
     }).pipe(timeout(95000)).subscribe({
       next: respuesta => {
         if (version !== this.version) return;
