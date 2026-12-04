@@ -55,3 +55,12 @@ test('fallo de otra sede limpia resultados sin reemplazarlos por Morón', async 
   await expect(page.getByRole('alert')).toContainText('No se pudo consultar Caballito');
   await expect(page.getByRole('heading',{name:'Producto anterior'})).toHaveCount(0);
 });
+
+test('actualizar catálogo vuelve a consultar la sede elegida', async ({page}) => {
+  let count=0;
+  await page.route('**/api/catalog/products?*',r=>r.fulfill({json:{data:{products:[{id:'1',name:'Catálogo actualizado '+(++count),stock:1,price:null}],total:1,truncated:false}}}));
+  await page.goto('/productos');
+  await expect(page.getByRole('heading',{name:'Catálogo actualizado 1'})).toBeVisible();
+  await page.getByRole('button',{name:'Actualizar catálogo de esta sede'}).click();
+  await expect(page.getByRole('heading',{name:'Catálogo actualizado 2'})).toBeVisible();
+});

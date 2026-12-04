@@ -2,6 +2,11 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { firstValueFrom, timeout } from 'rxjs';
 export interface OrderLine {
+  warnings?: string[];
+  catalogStatus?: string;
+  catalogName?: string | null;
+  suggestedEan?: string | null;
+  suggestedQuantity?: number | null;
   id?: number;
   productId?: number;
   ean: string;

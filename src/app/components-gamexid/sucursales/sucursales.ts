@@ -110,50 +110,24 @@ export class Sucursales implements OnInit {
   parsed(result: Extraction) {
     this.draft.update((d) => {
       if (!d) return null;
-      const lines = d.lines.map((line) => {
-        const extracted = result.lines.find(
-          (candidate) =>
-            (candidate.ean && candidate.ean === line.ean) ||
-            (candidate.sku && candidate.sku === line.sku),
-        );
-        return extracted
-          ? {
-              ...line,
-              name: line.name || extracted.name || '',
-              expected: line.expected ?? extracted.expected,
-              sku: line.sku || extracted.sku,
-              unitPrice: line.unitPrice ?? extracted.unitPrice,
-              total: line.total ?? extracted.total,
-              currency: line.currency || extracted.currency,
-            }
-          : line;
-      });
-      const existing = new Set(lines.map((line) => line.ean || line.sku));
-      for (const line of result.lines) {
-        const product = this.products().find(
-          (p) =>
-            (line.ean && p.ean === line.ean) ||
-            (line.sku && p.sku.toUpperCase() === line.sku.toUpperCase()),
-        );
-        const ean = line.ean || product?.ean || '';
-        const key = ean || line.sku;
-        if (!existing.has(key)) {
-          lines.push({
-            ean,
-            sku: line.sku,
-            unitPrice: line.unitPrice,
-            total: line.total,
-            currency: line.currency,
-            name: line.name || this.products().find((p) => p.ean === line.ean)?.name || '',
-            expected: line.expected,
-            received: 0,
-          });
-          existing.add(key);
-        }
-      }
+      const lines = result.source === 'preview' ? (d.pdf === result.file ? d.lines : []) : result.lines.map(line => ({
+        ean: line.ean, sku: line.sku, name: line.name, expected: line.expected, received: 0,
+        unitPrice: line.unitPrice, total: line.total, currency: line.currency,
+        suggestedEan: line.suggestedEan, suggestedQuantity: line.suggestedQuantity, warnings: line.warnings, catalogStatus: line.catalogStatus, catalogName: line.catalogName,
+      }));
       const referencia = this.obtenerReferencia(d, result);
       return { ...d, ...referencia, pdf: result.file, fileName: result.file.name, lines };
     });
+  }
+
+  confirmarCodigo(line: OrderLine) {
+    if (!line.suggestedEan || !line.suggestedQuantity) return;
+    line.ean = line.suggestedEan; line.expected = line.suggestedQuantity;
+    line.catalogStatus = 'exact'; line.suggestedEan = null; line.suggestedQuantity = null;
+    line.warnings = (line.warnings || []).filter(w => !w.startsWith('Cantidad') && !w.startsWith('El código'));
+  }
+  cambiarDestino() {
+    this.draft.update(d => d ? { ...d, lines: d.lines.map(l => ({ ...l, catalogStatus: undefined, catalogName: null, suggestedEan: null, suggestedQuantity: null })) } : null);
   }
 
   private obtenerReferencia(pedido: BranchOrder, resultado: Extraction) {

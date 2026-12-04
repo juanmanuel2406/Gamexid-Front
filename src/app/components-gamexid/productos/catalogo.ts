@@ -50,6 +50,7 @@ export class Catalogo implements OnDestroy {
     this.result.set(null);
     this.error.set('');
     this.connected.set(false);
+    this.updatedAt.set('');
   }
   ngOnDestroy() {
     this.request?.unsubscribe();
@@ -63,6 +64,7 @@ export class Catalogo implements OnDestroy {
   readonly error = signal('');
   readonly result = signal<Catalog | null>(null);
   readonly detail = signal(false);
+  readonly updatedAt = signal('');
   search = '';
   productId = '';
   constructor() {
@@ -84,6 +86,7 @@ export class Catalogo implements OnDestroy {
   idValido() {
     return /^[0-9]{1,20}$/.test(this.productId.trim());
   }
+  actualizar() { this.limpiarResultados(); this.consultarCatalogo(this.detail()); }
   buscar() {
     if (this.search.trim().length > 0 && this.search.trim().length < 3 || this.search.trim().length > 80) return;
     this.page.set(1);
@@ -126,6 +129,7 @@ export class Catalogo implements OnDestroy {
             this.result.set(r.data as Catalog);
           }
           this.connected.set(true);
+          this.updatedAt.set(new Date().toLocaleTimeString('es-AR'));
         },
         error: (e) =>
           this.error.set(e.error?.mensaje || 'No se pudo completar la consulta. Reintentá.'),

@@ -459,3 +459,17 @@ test('PDF adjunto queda dentro de su columna y no tapa los datos del pedido', as
     await page.screenshot({path:`test-results/order-pdf-layout-${width}.png`,fullPage:true,animations:'disabled'});
   }
 });
+
+test('código y cantidad sugeridos requieren confirmación y se descartan con otro PDF', async ({page}) => {
+  await page.route('**/api/documents/extract', r=>r.fulfill({json:{reference:'A00010-00020177',lines:[{ean:'47110859401792',name:'MEMORIA DDR5',expected:null,unitPrice:202000,total:404000,currency:null,catalogStatus:'suggestion',catalogName:'MEMORIA DDR5',suggestedEan:'4711085940179',suggestedQuantity:2,warnings:[]}],warnings:[],requiresOcr:false}}));
+  await page.goto('/sucursales'); await page.getByRole('button',{name:'Nuevo pedido'}).click();
+  await page.getByLabel('Sucursal de destino').selectOption({label:'Belgrano'});
+  await page.locator('#pedido-pdf').setInputFiles({name:'primero.pdf',mimeType:'application/pdf',buffer:invoicePdf()});
+  await page.getByRole('button',{name:'Extraer con PdfPig'}).click();
+  await expect(page.getByLabel('EAN',{exact:true})).toHaveValue('47110859401792');
+  await page.getByRole('button',{name:'Confirmar código y cantidad'}).click();
+  await expect(page.getByLabel('EAN',{exact:true})).toHaveValue('4711085940179');
+  await expect(page.getByLabel('Pedido',{exact:true})).toHaveValue('2');
+  await page.locator('#pedido-pdf').setInputFiles({name:'otro.pdf',mimeType:'application/pdf',buffer:invoicePdf()});
+  await expect(page.locator('.pedido-linea')).toHaveCount(0);
+});

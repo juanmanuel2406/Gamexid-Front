@@ -193,3 +193,25 @@ select { background: var(--surface); color: var(--k-fg); border: 1px solid var(-
 .included-cooler h3 { margin: 0 0 8px; }
 .included-cooler p { margin: 8px 0 14px; }
 .included-cooler label { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+
+.document-head { display:flex; justify-content:space-between; gap:20px; padding-bottom:20px; border-bottom:2px solid currentColor; }
+.document-brand { font-size:32px; align-self:center; }
+.document-data { display:grid; gap:6px; padding:20px 0; font-size:13px; }
+.document-scroll { overflow:auto; }
+.document-lines { width:100%; border-collapse:collapse; font-size:12px; }
+.document-lines th { border-block:1px solid currentColor; text-align:left; padding:8px 4px; }
+.document-lines td { padding:8px 4px; vertical-align:top; }
+.document-lines td small { display:block; opacity:.7; }
+.document-lines td:nth-child(n+4) { text-align:right; font-variant-numeric:tabular-nums; }
+.document-totals { margin:24px 0 0 auto; width:min(100%, 360px); border-top:2px solid currentColor; }
+.document-totals > div { display:flex; justify-content:space-between; padding:8px 0; gap:12px; }
+.document-note { font-size:12px; margin-top:24px; }
+@media print {
+  .topbar, .stage-head, .stage > .hint, .stage > .included-cooler, .summary { display:none !important; }
+  .quote { border:0; color:#000; background:#fff; padding:0; margin:0; }
+  .stage, .builder, .layout { padding:0; margin:0; background:#fff; border:0; }
+  .document-scroll { overflow:visible; }
+  .document-lines { font-size:10px; }
+  .document-lines thead { display:table-header-group; }
+  .document-lines tr, .document-totals { break-inside:avoid; }
+}

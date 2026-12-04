@@ -8,7 +8,7 @@ import { Workspace } from '../../core/workspace';
 import { Icon } from '../../shared/icon';
 import { PcIcon } from './pc-icon';
 import { ProductPhoto } from '../../components-gamexid/productos/product-photo';
-import { PcBuilderStore, PcItem, PcCooling, PcPlatform, PcProduct, PcOffer, PcQuote } from './pc-builder-store';
+import { PcBuilderStore, PcItem, PcCooling, PcGraphics, PcPlatform, PcProduct, PcOffer, PcQuote } from './pc-builder-store';
 
 interface Step { id: string; name: string; query: string; icon: string; amd?: string; intel?: string; }
 interface Platform { id: PcPlatform; name: string; lines: string; }
@@ -69,6 +69,7 @@ export class PcBuilder {
   search = '';
   confirmedCooler = false;
   includedCooler() { return !!this.chosen('cpu')?.useIncludedCooler; }
+  graphics() { return this.chosen('cpu')?.graphics; }
   cooling() { return this.chosen('cpu')?.cooling; }
   complete(slot: string) { return !!this.chosen(slot) || slot === 'cooler' && this.includedCooler(); }
   useIncludedCooler() {
@@ -170,7 +171,7 @@ export class PcBuilder {
       error: error => { this.searchError.set(error.error?.mensaje || 'No se pudo consultar el catálogo de esta sucursal. Reintentá.'); this.searching.set(false); }
     });
   }
-  canAdvance() { return this.complete(this.step().id) || this.step().id === 'gpu'; }
+  canAdvance() { return this.complete(this.step().id) || this.step().id === 'gpu' && this.graphics()?.status !== 'required'; }
   add(product: PcProduct) {
     if (this.busy() || !product.stock || product.stock < 1) return;
     const slot = this.step().id;
@@ -200,8 +201,8 @@ export class PcBuilder {
   prices(slot: string) {
     const item = this.chosen(slot); if (!item || this.busy()) return;
     this.busy.set(true); this.error.set(''); this.store.quote.set(null);
-    this.request = this.http.get<{ offers: PcOffer[]; notices: string[]; cooling?: PcCooling }>('/api/pc-builder/prices/' + item.product.id, { params: { branchId: this.workspace.branchId() } }).pipe(timeout(35000)).subscribe({
-      next: result => { this.update(slot, { cooling: result.cooling, useIncludedCooler: !!item.useIncludedCooler && (result.cooling?.status === 'included' || result.cooling?.status === 'unknown' && !!item.coolerConfirmed), coolerConfirmed: !!item.coolerConfirmed && result.cooling?.status === 'unknown', offers: result.offers, notices: result.notices, selected: result.offers.find(o => !!o.currency), confirmedCurrency: undefined }); this.busy.set(false); },
+    this.request = this.http.get<{ offers: PcOffer[]; notices: string[]; cooling?: PcCooling; graphics?: PcGraphics }>('/api/pc-builder/prices/' + item.product.id, { params: { branchId: this.workspace.branchId() } }).pipe(timeout(35000)).subscribe({
+      next: result => { this.update(slot, { graphics: result.graphics, cooling: result.cooling, useIncludedCooler: !!item.useIncludedCooler && (result.cooling?.status === 'included' || result.cooling?.status === 'unknown' && !!item.coolerConfirmed), coolerConfirmed: !!item.coolerConfirmed && result.cooling?.status === 'unknown', offers: result.offers, notices: result.notices, selected: result.offers.find(o => !!o.currency), confirmedCurrency: undefined }); this.busy.set(false); },
       error: e => this.failed(e)
     });
   }
@@ -225,11 +226,13 @@ export class PcBuilder {
     if (this.busy() || !this.store.items().length) return;
     this.busy.set(true); this.error.set(''); this.store.quote.set(null);
     const items = this.store.items().map(i => ({ slot: i.slot, productId: i.product.id, quantity: i.quantity,
-      offerId: i.selected?.id, confirmedCurrency: i.confirmedCurrency, useIncludedCooler: !!i.useIncludedCooler, coolerConfirmed: !!i.coolerConfirmed }));
+      offerId: i.selected?.id, confirmedCurrency: i.confirmedCurrency, useIncludedCooler: !!i.useIncludedCooler, coolerConfirmed: !!i.coolerConfirmed, discountPercent: i.discountPercent || 0, confirmedVatRate: i.confirmedVatRate }));
     this.request = this.http.post<PcQuote>('/api/pc-builder/quote', { branchId: this.workspace.branchId(), items }).pipe(timeout(90000)).subscribe({
       next: quote => { this.store.quote.set(quote); this.busy.set(false); }, error: e => this.failed(e)
     });
   }
+  tax(slot: string, value: string) { this.update(slot, { confirmedVatRate: value === '' ? undefined : Number(value) }); this.invalidate(); }
+  discount(slot: string, value: number) { if (Number.isFinite(+value) && +value >= 0 && +value <= 100) { this.update(slot, { discountPercent: +value }); this.invalidate(); } }
   money(value: number) { return new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value); }
   print() { window.print(); }
   private failed(error: { error?: { mensaje?: string } }) { this.busy.set(false); this.error.set(error.error?.mensaje || 'No se pudo verificar la fuente. Reintentá.'); }

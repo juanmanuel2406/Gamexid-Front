@@ -1,4 +1,4 @@
-import { Component, output, inject, signal, OnDestroy } from '@angular/core';
+import { Component, input, output, inject, signal, OnDestroy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom, timeout } from 'rxjs';
@@ -18,6 +18,10 @@ export interface ExtractionLine {
   currency?: string | null;
   page?: number;
   warnings?: string[];
+  catalogStatus?: string;
+  catalogName?: string | null;
+  suggestedEan?: string | null;
+  suggestedQuantity?: number | null;
 }
 export interface Extraction {
   file: File;
@@ -33,6 +37,7 @@ export interface Extraction {
   styleUrl: './intake.css',
 })
 export class Intake implements OnDestroy {
+  branchId = input<number>(0);
   parsed = output<Extraction>();
   readonly workspace = inject(Workspace);
   private http = inject(HttpClient);
@@ -123,6 +128,7 @@ export class Intake implements OnDestroy {
   }
   async extract(laser: HTMLElement) {
     const file = this.file();
+    const branch = this.branchId();
     if (!file || !this.workspace.pdfPig() || this.busy()) return;
     this.busy.set(true);
     this.message.set('');
@@ -130,6 +136,7 @@ export class Intake implements OnDestroy {
     try {
       const form = new FormData();
       form.append('file', file);
+      if (this.branchId()) form.append('branchId', String(this.branchId()));
       const result = await firstValueFrom(
         this.http
           .post<{ reference: string | null; lines: ExtractionLine[]; warnings: string[]; requiresOcr: boolean }>('/api/documents/extract', form, {
@@ -138,6 +145,7 @@ export class Intake implements OnDestroy {
           .pipe(timeout(65000)),
       );
       if (this.destroyed) return;
+      if (branch !== this.branchId()) { this.message.set('Cambió la sucursal. Volvé a extraer para cotejar su catálogo.'); return; }
       this.lines.set(result.lines);
       this.source.set('pdfpig');
       this.parsed.emit({ file, reference: result.reference, lines: result.lines, source: 'pdfpig' });

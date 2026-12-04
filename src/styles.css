@@ -1617,3 +1617,18 @@
   body:has(app-pc-builder) .workspace { margin: 0 !important; padding: 0 !important; }
   body:has(app-pc-builder) { --k-fg: #111; --k-fg-2: #222; --k-fg-3: #444; --k-surface: white; --k-sunken: white; --k-bg: white; --k-brand: #5639a0; --k-ok: #176534; }
 }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body:has(app-pc-builder) .shell,
+  body:has(app-pc-builder) .workspace,
+  body:has(app-pc-builder) .contenido,
+  body:has(app-pc-builder) .workspace-content {
+    display:block !important; width:100% !important; max-width:none !important;
+    height:auto !important; overflow:visible !important; margin:0 !important; padding:0 !important;
+  }
+  body:has(app-pc-builder), body:has(app-pc-builder) app-root { height:auto !important; overflow:visible !important; }
+}
+@media print {
+  html:has(app-pc-builder), body:has(app-pc-builder), body:has(app-pc-builder) .shell { background:#fff !important; color:#111 !important; }
+}

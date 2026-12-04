@@ -28,7 +28,7 @@ test('presupuesto exige moneda, se invalida al cambiar el armado y funciona en m
   await page.getByLabel('Confirmá la moneda del portal').selectOption('ARS');
   await expect(page.locator('.running')).toContainText('100.000,00');
   await page.getByRole('button', { name: 'Calcular presupuesto' }).click();
-  await expect(page.getByRole('heading', { name: 'Presupuesto orientativo' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'PRESUPUESTO', exact:true })).toBeVisible();
   await expect(page.getByText('Por revisar · BIOS: Verificar soporte.')).toBeVisible();
   await page.screenshot({ path: 'test-results/pc-builder-desktop.png', fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
@@ -36,7 +36,7 @@ test('presupuesto exige moneda, se invalida al cambiar el armado y funciona en m
   await expect.poll(() => page.locator('.rail').evaluate(el => el.getBoundingClientRect().right)).toBeLessThanOrEqual(0);
   await page.screenshot({ path: 'test-results/pc-builder-mobile.png', fullPage: true });
   await page.getByLabel('Quitar Procesador', { exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Presupuesto orientativo' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'PRESUPUESTO', exact:true })).toHaveCount(0);
 });
 test('Mercado Libre no inventa resultados cuando falta autorización', async ({ page }) => {
   await page.route('**/api/pc-builder/mercadolibre/*', r => r.fulfill({ json: { offers: [], notices: ['Falta conectar Mercado Libre.'] } }));
@@ -111,7 +111,7 @@ test('cambiar sucursal descarta armado y envía la sede nueva al buscar y cotiza
     return r.fulfill({json:{lines:[],checks:[],totals:[],missingPrices:0,checkedUtc:new Date().toISOString()}});
   });
   await page.getByRole('button',{name:'Calcular presupuesto'}).click();
-  await expect(page.getByRole('heading',{name:'Presupuesto orientativo'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'PRESUPUESTO', exact:true})).toBeVisible();
 });
 
 
@@ -129,7 +129,7 @@ test('cooler incluido se cotiza sin otro componente y se limpia al cambiar CPU o
   await page.getByRole('button',{name:'Ver resumen',exact:true}).click();
   await expect(page.getByText('Refrigeración: cooler incluido con el procesador',{exact:false})).toBeVisible();
   await page.getByRole('button',{name:'Calcular presupuesto'}).click();
-  await expect(page.getByRole('heading',{name:'Presupuesto orientativo'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'PRESUPUESTO', exact:true})).toBeVisible();
   await page.getByLabel('Quitar Procesador',{exact:true}).click();
   await expect(page.getByText('Refrigeración: cooler incluido con el procesador',{exact:false})).toHaveCount(0);
   await page.getByLabel('Sucursal de trabajo').selectOption('10');
@@ -149,4 +149,34 @@ test('cooler desconocido requiere confirmación y bulk no ofrece usar incluido',
   await page.locator('.step[data-slot="cooler"]').click();
   await expect(button).toHaveCount(0);
   await expect(page.getByRole('button',{name:'Ver resumen',exact:true})).toBeDisabled();
+});
+
+for (const status of ['required', 'integrated']) {
+  test('gráficos del procesador: ' + status, async ({ page }) => {
+    await page.route('**/api/pc-builder/prices/*', r => r.fulfill({json:{offers:[],notices:[],graphics:{status,detail:'Comprobación del procesador'},cooling:{status:'included',detail:'Incluido'}}}));
+    await start(page); await pickCpu(page);
+    await page.locator('.step[data-slot="gpu"]').click();
+    if (status === 'required') {
+      await expect(page.getByRole('heading',{name:'Necesitás una placa de video'})).toBeVisible();
+      await expect(page.getByRole('button',{name:'Siguiente paso'})).toBeDisabled();
+      await expect(page.getByRole('button',{name:'Usar gráficos integrados'})).toHaveCount(0);
+    } else {
+      await page.getByRole('button',{name:'Usar gráficos integrados'}).click();
+      await expect(page.getByRole('heading',{name:'Elegí tu almacenamiento'})).toBeVisible();
+    }
+  });
+}
+
+test('presupuesto imprime tabla y desglose de IVA', async ({page}) => {
+  await page.route('**/api/pc-builder/quote',r=>r.fulfill({json:{lines:[{slot:'cpu',product,quantity:1,currency:'ARS',offer:{...offer,currency:'ARS'},netUnitPrice:82644.63,vatRate:21,discountPercent:0,netSubtotal:82644.63,vatAmount:17355.37,subtotal:100000}],checks:[],totals:[{currency:'ARS',amount:100000,netSubtotal:82644.63,taxes:[{rate:21,amount:17355.37}]}],missingPrices:0,checkedUtc:new Date().toISOString()}}));
+  await start(page); await pickCpu(page); await page.getByRole('button',{name:'Calcular presupuesto'}).click();
+  await expect(page.locator('.document-lines')).toContainText('Precio neto');
+  await expect(page.locator('.document-totals')).toContainText('17.355,37');
+  await expect(page.locator('.document-totals')).toContainText('100.000,00');
+  await page.emulateMedia({media:'print'});
+  await expect(page.locator('.summary')).toBeHidden();
+  await expect(page.getByRole('heading',{name:'PRESUPUESTO',exact:true})).toBeVisible();
+  expect((await page.locator('.document-lines').boundingBox())!.width).toBeGreaterThan(600);
+  await page.pdf({path:'test-results/presupuesto-dic03.pdf',format:'A4',printBackground:true,preferCSSPageSize:true});
+  await page.screenshot({path:'test-results/presupuesto-dic03.png',fullPage:true});
 });

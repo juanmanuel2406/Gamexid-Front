@@ -25,7 +25,7 @@ export class Movements {
   readonly meta = MOVEMENT_META;
   readonly types = ['Todos', 'Ingreso', 'Transferencia', 'Venta', 'Devolución', 'Ajuste'];
   readonly type = signal('Todos');
-  readonly scope = signal<Scope>('red');
+  readonly scope = signal<Scope>('sede');
   readonly query = signal('');
   readonly limit = signal(40);
   readonly expanded = signal<number | null>(null);
@@ -37,7 +37,7 @@ export class Movements {
     return this.store.movements().filter(
       (m) =>
         (this.type() === 'Todos' || m.type === this.type()) &&
-        (this.scope() === 'red' || m.destinationBranchId === branch || m.sourceBranchId === branch) &&
+        (this.scope() === 'red' && this.workspace.isAdmin() || m.destinationBranchId === branch || m.sourceBranchId === branch) &&
         (!q ||
           [String(m.id), m.notes || '', this.products(m), this.route(m)].some((v) => v.toLowerCase().includes(q))),
     );
@@ -45,11 +45,12 @@ export class Movements {
   readonly visible = computed(() => this.filtered().slice(0, this.limit()));
   readonly counts = computed(() => {
     const map = new Map<string, number>();
-    for (const m of this.store.movements()) map.set(m.type, (map.get(m.type) || 0) + 1);
+    for (const m of this.store.movements().filter(m => this.scope() === 'red' && this.workspace.isAdmin() || m.destinationBranchId === this.workspace.branchId() || m.sourceBranchId === this.workspace.branchId())) map.set(m.type, (map.get(m.type) || 0) + 1);
     return map;
   });
 
   constructor() {
+    effect(() => { this.workspace.branchId(); untracked(() => { this.scope.set('sede'); this.expanded.set(null); this.limit.set(40); }); });
     effect(() => {
       const loaded = this.store.loaded();
       const top = this.store.movements()[0]?.id ?? 0;

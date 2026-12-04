@@ -66,7 +66,7 @@
   @if (draft(); as d) {
     <fieldset class="order-layout" [disabled]="busy() || !!d.status">
       <aside class="doc-col" aria-label="Documento del pedido">
-        @if (!d.status) { <gx-intake (parsed)="parsed($event)" /> }
+        @if (!d.status) { <gx-intake [branchId]="d.branchId" (parsed)="parsed($event)" /> }
         @if (d.fileName) {
           <div class="doc-file">
             <span class="code-pill">{{ d.fileName }}</span
@@ -85,7 +85,7 @@
             ><input class="form-control mono ref-input" [class.from-pdf]="d.referenceSource === 'pdf'" [(ngModel)]="d.reference" (ngModelChange)="d.referenceSource = 'manual'" maxlength="100" placeholder="Ej. 0001-00012345" /></label
           ><label
             ><span class="form-label">Sucursal de destino</span
-            ><select class="form-control" [(ngModel)]="d.branchId">
+            ><select class="form-control" [(ngModel)]="d.branchId" (ngModelChange)="cambiarDestino()">
               <option [ngValue]="0">Seleccioná una sucursal</option>
               @for (b of branches(); track b.id) {
                 <option [ngValue]="b.id" [title]="b.address || ''">
@@ -131,6 +131,9 @@
                 <button class="icon-button" aria-label="Quitar línea" (click)="d.lines.splice($index, 1)">
                   <gx-icon name="trash" />
                 </button>
+                @if (line.suggestedEan) { <span class="cur-hint">Código sugerido: {{ line.suggestedEan }} · Cantidad: {{ line.suggestedQuantity }} · {{ line.catalogName }} <button type="button" class="btn-secundario" (click)="confirmarCodigo(line)">Confirmar código y cantidad</button></span> }
+                @if (line.catalogStatus && line.catalogStatus !== 'suggestion') { <span class="cur-hint">{{ line.catalogStatus === 'exact' ? 'Coincide por código en el catálogo: ' + line.catalogName : line.catalogStatus === 'ambiguous' ? 'Código con varias coincidencias: verificá el producto.' : 'Sin coincidencia por código en esta sucursal. Revisá el catálogo; no se reemplazó el producto.' }}</span> }
+                @for (warning of line.warnings || []; track $index) { <span class="cur-hint">{{ warning }}</span> }
                 @if (!line.currency && (line.unitPrice != null || line.total != null)) { <span class="cur-hint">Elegí la moneda de esta línea</span> }
               </div>
             } @empty {
@@ -143,8 +146,8 @@
             </button>
             @if (totales(d); as t) {
               <div class="totals">
-                <span>Total en pesos <b class="mono ars">AR$ {{ t.ars }}</b></span>
-                <span>Total en dólares <b class="mono usd">US$ {{ t.usd }}</b></span>
+                <span>Subtotal de líneas en pesos <b class="mono ars">AR$ {{ t.ars }}</b></span>
+                <span>Subtotal de líneas en dólares <b class="mono usd">US$ {{ t.usd }}</b></span>
               </div>
             }
           </div>

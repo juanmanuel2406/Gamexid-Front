@@ -19,7 +19,7 @@
     }
   </div>
   <div class="scope" role="group" aria-label="Alcance">
-    <button class="filter" [class.on]="scope() === 'red'" (click)="scope.set('red')">Toda la red</button>
+    @if (workspace.isAdmin()) { <button class="filter" [class.on]="scope() === 'red'" (click)="scope.set('red')">Toda la red</button> }
     <button class="filter" [class.on]="scope() === 'sede'" (click)="scope.set('sede')">Mi sede</button>
   </div>
   <label class="search-field"

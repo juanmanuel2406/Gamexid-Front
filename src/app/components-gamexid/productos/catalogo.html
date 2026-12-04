@@ -1,5 +1,6 @@
     <section class="space-y-6 max-w-5xl">
       <div role="status" class="text-sm text-[color:var(--k-fg-3)]">{{ checking() ? 'Conectando…' : connected() ? 'Conectado' : configured() ? 'Catálogo disponible' : 'Catálogo no configurado' }}</div>
+      <div class="flex items-center gap-3"><button class="btn-secundario" type="button" (click)="actualizar()" [disabled]="busy() || !branchId()">Actualizar catálogo de esta sede</button>@if (updatedAt()) { <small>Consultado a las {{ updatedAt() }}</small> }</div>
       <label class="block">Sede
         <select aria-label="Sede de Gaming City" class="block w-full mt-2 bg-[color:var(--k-surface)] border border-[color:var(--k-line-2)] rounded-lg p-3"
           [ngModel]="branchId()" (ngModelChange)="seleccionarSede($event)">

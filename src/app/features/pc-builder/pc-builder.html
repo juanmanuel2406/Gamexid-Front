@@ -85,6 +85,13 @@
               }
             </section>
           }
+          @if (step().id === 'gpu') {
+            <section class="included-cooler" aria-label="Gráficos del procesador">
+              <h3>{{ graphics()?.status === 'required' ? 'Necesitás una placa de video' : graphics()?.status === 'integrated' ? 'Podés usar los gráficos del procesador' : 'Verificá los gráficos del procesador' }}</h3>
+              <p>{{ graphics()?.detail || 'Consultá la ficha del procesador antes de omitir este paso.' }}</p>
+              @if (graphics()?.status === 'integrated' && !chosen('gpu')) { <button class="primary" type="button" (click)="next()">Usar gráficos integrados</button> }
+            </section>
+          }
           <form class="search" (ngSubmit)="find()"><pc-icon [name]="step().icon" [size]="18" />
             <input aria-label="Buscar componente" name="search" [(ngModel)]="search" maxlength="80" placeholder="Nombre, modelo o código" />
             <button class="primary" type="submit" [disabled]="searching() || search.trim().length < 3">{{ searching() ? 'Buscando…' : 'Buscar' }}</button></form>
@@ -132,6 +139,10 @@
                   @if (offer.url) { <a [href]="offer.url" target="_blank" rel="noopener noreferrer">Ver fuente</a> }</span></label>
               }</div>
               @if (item.selected && !item.selected.currency) { <label class="inline">Confirmá la moneda del portal <select [ngModel]="item.confirmedCurrency || ''" (ngModelChange)="currency(item.slot, $event)" [disabled]="busy()"><option value="">Sin confirmar</option><option value="ARS">ARS</option><option value="USD">USD</option></select></label> }
+              <div class="actions no-print">
+                <label>Bonificación % <input type="number" min="0" max="100" step="0.01" [ngModel]="item.discountPercent || 0" (ngModelChange)="discount(item.slot, $event)" [disabled]="busy()" /></label>
+                @if (item.product.vatRate == null) { <label>IVA a confirmar <select [ngModel]="item.confirmedVatRate ?? ''" (ngModelChange)="tax(item.slot, $event)" [disabled]="busy()"><option value="">Sin confirmar</option><option value="0">0 %</option><option value="10.5">10,5 %</option><option value="21">21 %</option><option value="27">27 %</option></select></label> }
+              </div>
               <div class="actions no-print"><button type="button" class="ghost" (click)="prices(item.slot)" [disabled]="busy()">Actualizar precios</button><button type="button" class="ghost" (click)="mercado(item.slot)" [disabled]="busy()">Buscar en Mercado Libre</button></div>
               @for (notice of item.notices; track $index) { <p class="hint">{{ notice }}</p> }
               @if (listingSlot() === item.slot) {
@@ -144,10 +155,20 @@
           @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
           <button class="primary calculate no-print" type="button" (click)="calculate()" [disabled]="busy() || !store.items().length">{{ busy() ? 'Consultando fuentes…' : 'Calcular presupuesto' }}</button>
           @if (store.quote(); as quote) {
-            <section class="quote" aria-label="Presupuesto"><div class="quote-head"><h2>Presupuesto orientativo</h2><button class="ghost no-print" type="button" (click)="print()">Imprimir</button></div>
-              @for (total of quote.totals; track total.currency) { <div class="total"><span>{{ total.currency }}</span><strong>{{ money(total.amount) }}</strong></div> }
-              @if (quote.missingPrices) { <p class="hint">Total parcial: {{ quote.missingPrices }} componente(s) sin precio o moneda confirmada.</p> }
-              <p class="hint">{{ quote.checkedUtc | date:'dd/MM/yyyy HH:mm' }} · Sin envío ni mano de obra. No reserva stock. Cada moneda se suma por separado.</p>
+            <section class="quote" aria-label="Presupuesto">
+              <header class="document-head"><strong class="document-brand">GAMEXID</strong><div><h2>PRESUPUESTO</h2><p>{{ quote.checkedUtc | date:'dd/MM/yyyy HH:mm' }}</p><button class="ghost no-print" type="button" (click)="print()">Imprimir</button></div></header>
+              <div class="document-data"><b>Sucursal: {{ workspace.branch()?.name }}</b><span>{{ workspace.branch()?.address }}</span><span>Precios de las fuentes elegidas, con IVA incluido. Desglose neto a continuación.</span></div>
+              <div class="document-scroll"><table class="document-lines"><thead><tr><th>Código</th><th>Cant.</th><th>Producto</th><th>Precio neto</th><th>IVA</th><th>Bonif.</th><th>Importe neto</th></tr></thead><tbody>
+                @for (line of quote.lines; track line.slot) { <tr><td>{{ line.product.code }}</td><td>{{ line.quantity }}</td><td>{{ line.product.name }}<small>{{ line.offer?.source }}</small></td><td>{{ line.currency }} {{ line.netUnitPrice != null ? money(line.netUnitPrice) : 'Pendiente' }}</td><td>{{ line.vatRate != null ? line.vatRate + '%' : 'Pendiente' }}</td><td>{{ line.discountPercent || 0 }}%</td><td>{{ line.currency }} {{ line.netSubtotal != null ? money(line.netSubtotal) : 'Pendiente' }}</td></tr> }
+              </tbody></table></div>
+              @for (total of quote.totals; track total.currency) {
+                <div class="document-totals"><div><span>Subtotal neto {{ total.currency }}</span><b>{{ money(total.netSubtotal || 0) }}</b></div>
+                  @for (tax of total.taxes || []; track tax.rate) { <div><span>IVA {{ tax.rate }}%</span><b>{{ money(tax.amount) }}</b></div> }
+                  <div class="total"><span>TOTAL {{ total.currency }}</span><strong>{{ money(total.amount) }}</strong></div>
+                </div>
+              }
+              @if (quote.missingPrices) { <p class="error">Presupuesto parcial: {{ quote.missingPrices }} componente(s) sin precio, moneda o IVA confirmado.</p> }
+              <p class="document-note">Presupuesto orientativo, no válido como factura. Sin envío ni mano de obra. No reserva stock. Monedas separadas. Vigencia de precios: 15 minutos.</p>
             </section>
           }
         }
