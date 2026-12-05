@@ -95,11 +95,18 @@
           <form class="search" (ngSubmit)="find()"><pc-icon [name]="step().icon" [size]="18" />
             <input aria-label="Buscar componente" name="search" [(ngModel)]="search" maxlength="80" placeholder="Nombre, modelo o código" />
             <button class="primary" type="submit" [disabled]="searching() || search.trim().length < 3">{{ searching() ? 'Buscando…' : 'Buscar' }}</button></form>
+          @if (step().id === 'gpu') {
+            <div class="actions" aria-label="Buscar placas por familia">
+              @for (term of ['VGA', 'RTX', 'GTX', 'RADEON']; track term) {
+                <button class="ghost" type="button" (click)="search = term; find()" [disabled]="searching()">{{ term === 'VGA' ? 'Todas las placas' : term }}</button>
+              }
+            </div>
+          }
           @if (missing().length) { <p class="hint">Primero elegí: @for (slot of missing(); track slot) { <button class="link" type="button" (click)="open(slot === 'cpu' ? 0 : slot === 'mother' ? 1 : 2)">{{ label(slot) }}</button> }</p> }
           @if (searchError()) { <p class="error" role="alert">{{ searchError() }}</p> }
           @if (searching()) { <div class="product-grid">@for (n of [1,2,3,4,5,6]; track n) { <div class="product-card skeleton"></div> }</div> }
           @else if (visible(); as results) {
-            @if (!results.length) { <div class="empty">No hay coincidencias disponibles. Probá otra búsqueda.</div> }
+            @if (!results.length) { <div class="empty">No hay coincidencias con stock en esta sucursal. Probá otro modelo.</div> }
             @if (partial()) { <p class="hint">Resultados parciales. Afiná el modelo para encontrar más opciones.</p> }
             <div class="product-grid">@for (product of results; track product.id) {
               <article class="product-card" [class.picked]="chosen(step().id)?.product?.id === product.id">

@@ -41,7 +41,7 @@ export class PcBuilder {
     { id: 'cpu', name: 'Procesador', query: 'PROCESADOR', icon: 'cpu', amd: 'PROCESADOR AMD', intel: 'PROCESADOR INTEL' },
     { id: 'mother', name: 'Motherboard', query: 'MOTHER', icon: 'board' },
     { id: 'ram', name: 'Memoria RAM', query: 'MEMORIA DDR', icon: 'ram' },
-    { id: 'gpu', name: 'Placa de video', query: 'PLACA VIDEO', icon: 'gpu' },
+    { id: 'gpu', name: 'Placa de video', query: 'VGA', icon: 'gpu' },
     { id: 'storage', name: 'Almacenamiento', query: 'SSD', icon: 'drive' },
     { id: 'psu', name: 'Fuente', query: 'FUENTE', icon: 'bolt' },
     { id: 'case', name: 'Gabinete', query: 'GABINETE', icon: 'case' },

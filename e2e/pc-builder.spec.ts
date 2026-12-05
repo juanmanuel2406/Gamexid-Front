@@ -180,3 +180,28 @@ test('presupuesto imprime tabla y desglose de IVA', async ({page}) => {
   await page.pdf({path:'test-results/presupuesto-dic03.pdf',format:'A4',printBackground:true,preferCSSPageSize:true});
   await page.screenshot({path:'test-results/presupuesto-dic03.png',fullPage:true});
 });
+
+
+test('placas VGA aparecen y se pueden buscar por familia con CPU sin gráficos', async ({ page }) => {
+  const searches: string[] = [];
+  await page.route('**/api/pc-builder/prices/*', r => r.fulfill({json:{offers:[],notices:[],graphics:{status:'required',detail:'Sin gráficos integrados'}}}));
+  await start(page); await pickCpu(page);
+  await page.route('**/api/pc-builder/options', r => {
+    const body = r.request().postDataJSON();
+    if (body.slot !== 'gpu') return r.fallback();
+    searches.push(body.search);
+    expect(body.slot).toBe('gpu'); expect(body.branchId).toBeGreaterThan(0);
+    return r.fulfill({json:{products:[{product:{...product,id:'8',name:'VGA MSI RTX 3060 VENTUS 12GB NVIDIA'},checks:[]}],truncated:false,missingSteps:[]}});
+  });
+  await page.locator('.step[data-slot="gpu"]').click();
+  await expect(page.getByRole('heading',{name:'VGA MSI RTX 3060 VENTUS 12GB NVIDIA'})).toBeVisible();
+  await expect(page.getByLabel('Buscar componente')).toHaveValue('VGA');
+  for (const term of ['RTX','GTX','RADEON']) {
+    await page.getByRole('button',{name:term,exact:true}).click();
+    await expect(page.getByRole('heading',{name:'VGA MSI RTX 3060 VENTUS 12GB NVIDIA'})).toBeVisible();
+    await expect(page.getByLabel('Buscar componente')).toHaveValue(term);
+  }
+  expect(searches).toEqual(['VGA','RTX','GTX','RADEON']);
+  await page.locator('.product-card').getByRole('button',{name:'Elegir',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Elegí tu almacenamiento'})).toBeVisible();
+});
