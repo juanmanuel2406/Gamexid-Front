@@ -488,15 +488,14 @@ test('el login pide el segundo factor antes de navegar', async ({ page }) => {
   await expect(page).toHaveURL(/dashboard/);
 });
 
-test('conteo físico informa seriales faltantes y sobrantes', async ({ page }) => {
-  await page.route('**/api/inventory/transit?*', r => r.fulfill({json: ['EN-CAMINO']}));
-  await page.route('**/api/inventory/count', r => r.fulfill({json: {missing: ['GX-1'], extra: ['GX-2']}}));
+test('la sección Stock ya no aparece en el menú ni abre por URL', async ({ page }) => {
+  await page.goto('/dashboard');
+  await expect(page.locator('.rail-foot a[href="/cuenta"]')).toBeVisible();
+  await expect(page.locator('nav a[href="/stock"]')).toHaveCount(0);
+  await page.keyboard.press('8');
+  await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto('/stock');
-  await expect(page.getByText(/EN-CAMINO/)).toBeVisible();
-  await page.getByLabel('Un serial por línea').fill('GX-2');
-  await page.getByRole('button', {name: 'Comparar con el sistema'}).click();
-  await expect(page.getByText(/Faltantes · GX-1/)).toBeVisible();
-  await expect(page.getByText(/Sobrantes · GX-2/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: /404/ })).toBeVisible();
 });
 
 test('una dirección desconocida muestra el error 404', async ({ page }) => {

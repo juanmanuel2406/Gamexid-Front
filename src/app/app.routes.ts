@@ -16,7 +16,6 @@ export const routes: Routes = [
     canActivateChild: [AuthGuard],
     children: [
       { path: 'cuenta', loadComponent: () => import('./features/account/account').then(m => m.Account) },
-      { path: 'stock', loadComponent: () => import('./features/stock/stock').then(m => m.Stock) },
       { path: 'arma-tu-pc', loadComponent: () => import('./features/pc-builder/pc-builder').then(m => m.PcBuilder) },
       { path: 'integracion', pathMatch: 'full', redirectTo: 'productos' },
       {

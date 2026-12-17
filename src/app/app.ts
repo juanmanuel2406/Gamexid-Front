@@ -73,7 +73,6 @@ export class App {
     { url: '/productos', icon: 'package', name: 'Productos por sede', short: 'Productos', key: '3', accent: 'var(--k-sec-prod)' },
     { url: '/sedes', icon: 'pin', name: 'Red de sedes', short: 'Sedes', key: '4', accent: 'var(--k-sec-sedes)' },
     { url: '/movimientos', icon: 'history', name: 'Auditoría de movimientos', short: 'Movimientos', key: '5', accent: 'var(--k-sec-mov)' },
-    { url: '/stock', icon: 'package', name: 'Control de stock', short: 'Stock', key: '8', accent: 'var(--k-brand)' },
     { url: '/sucursales', icon: 'file', name: 'Pedidos a sucursal', short: 'Pedidos', key: '6', accent: 'var(--k-sec-ped)' },
   ];
   readonly current = computed(() => this.navigation.find((n) => this.url().startsWith(n.url)));

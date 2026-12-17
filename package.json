@@ -10,7 +10,7 @@
     "test": "playwright test",
     "test:ui": "playwright test --ui",
     "lint": "eslint src/app",
-    "format:check": "prettier --check src/app/features/account src/app/features/stock src/app/shared/camera.ts scripts/assets.mjs"
+    "format:check": "prettier --check src/app/features/account src/app/shared/camera.ts scripts/assets.mjs"
   },
   "prettier": {
     "printWidth": 100,
