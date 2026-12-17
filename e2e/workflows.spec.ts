@@ -523,3 +523,23 @@ test('un operador solo ve su panel real', async ({ page }) => {
   await expect(page.locator('.page-title')).toHaveText('Centro de operaciones');
   await expect(page.getByRole('button', { name:'Ver demostración' })).toHaveCount(0);
 });
+
+for (const mobile of [false, true]) {
+  test('Mi cuenta desde el perfil de operador ' + (mobile ? 'en móvil' : 'en escritorio'), async ({ page }) => {
+    if (mobile) await page.setViewportSize({width: 390, height: 844});
+    await page.route('**/api/access/me', route => route.fulfill({
+      json: {id: 6, fullName: 'Operador de prueba', role: 'Operator', branchId: 10},
+    }));
+    await page.goto('/dashboard');
+    if (mobile) await page.getByRole('button', {name: 'Alternar menú'}).click();
+    await expect(page.locator('nav a[href="/cuenta"]')).toHaveCount(0);
+    await page.getByRole('link', {name: /Operador de prueba/}).click();
+    await expect(page).toHaveURL(/\/cuenta$/);
+    await expect(page.getByRole('heading', {name: 'Cambiar contraseña'})).toBeVisible();
+    await expect(page.locator('main form')).toHaveCount(1);
+    await expect(page.locator('main input[type=password]')).toHaveCount(2);
+    await expect(page.locator('.shell')).not.toHaveClass(/menu-abierto/);
+    await page.reload();
+    await expect(page.locator('.crumb strong')).toHaveText('Mi cuenta');
+  });
+}

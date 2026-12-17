@@ -32,10 +32,12 @@
         }
       </nav>
       <div class="rail-foot">
-        <div class="me">
+        <a class="me" routerLink="/cuenta" routerLinkActive="active" ariaCurrentWhenActive="page"
+           title="Mi cuenta" (click)="close()">
           <span class="avatar">{{ workspace.initials() }}</span
           ><span class="me-text"><b>{{ workspace.user()?.fullName || 'Operador' }}</b><small>{{ workspace.role() }} · {{ workspace.branch()?.name }}</small></span>
-        </div>
+          <gx-icon name="right" [size]="15" />
+        </a>
         @if (workspace.connection() === 'offline') {
           <p class="offline" role="status"><gx-icon name="alert" [size]="14" />Sin conexión</p>
         }

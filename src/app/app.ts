@@ -64,10 +64,7 @@ export class App {
   });
   readonly open = signal(false);
 
-  readonly login = computed(() => {
-    const path = this.url().split(/[?#]/)[0];
-    return !this.navigation.some(item => item.url === path);
-  });
+  readonly login = computed(() => this.isPublic(this.url()));
   private introPlayed = false;
   readonly navigation: NavItem[] = [
     { url: '/arma-tu-pc', icon: 'cpu', name: 'Armá tu PC', short: 'Armá tu PC', key: '7', accent: 'var(--k-brand)' },
@@ -77,11 +74,10 @@ export class App {
     { url: '/sedes', icon: 'pin', name: 'Red de sedes', short: 'Sedes', key: '4', accent: 'var(--k-sec-sedes)' },
     { url: '/movimientos', icon: 'history', name: 'Auditoría de movimientos', short: 'Movimientos', key: '5', accent: 'var(--k-sec-mov)' },
     { url: '/stock', icon: 'package', name: 'Control de stock', short: 'Stock', key: '8', accent: 'var(--k-brand)' },
-    { url: '/cuenta', icon: 'shield', name: 'Cuenta y usuarios', short: 'Cuenta', key: '9', accent: 'var(--k-brand)' },
     { url: '/sucursales', icon: 'file', name: 'Pedidos a sucursal', short: 'Pedidos', key: '6', accent: 'var(--k-sec-ped)' },
   ];
   readonly current = computed(() => this.navigation.find((n) => this.url().startsWith(n.url)));
-  readonly title = computed(() => this.current()?.name || 'Gamexid');
+  readonly title = computed(() => this.current()?.name || (this.url().startsWith('/cuenta') ? 'Mi cuenta' : 'Gamexid'));
 
   constructor() {
     document.documentElement.lang = 'es';
@@ -180,7 +176,7 @@ export class App {
 
   private isPublic(url: string) {
     const path = url.split(/[?#]/)[0];
-    return !this.navigation.some(item => item.url === path);
+    return path !== '/cuenta' && !this.navigation.some(item => item.url === path);
   }
   @HostListener('document:keydown', ['$event'])
   shortcut(e: KeyboardEvent) {
