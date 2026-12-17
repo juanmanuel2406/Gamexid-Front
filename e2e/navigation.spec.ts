@@ -10,7 +10,7 @@ test('portada original y catálogo integrado', async ({ page }) => {
   await expect(page.locator('.nav').getByRole('link',{name:'Entrar',exact:true})).toBeVisible();
   for (const url of ['/flujo','/marca']) {
     await page.goto(url);
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole('heading', {name: /404/})).toBeVisible();
   }
   await page.goto('/integracion');
   await expect(page).toHaveURL(/\/productos$/);

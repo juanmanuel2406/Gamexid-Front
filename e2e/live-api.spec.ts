@@ -1,3 +1,15 @@
+import { createHmac } from 'node:crypto';
+
+function stagingCode() {
+  const key = process.env['GAMEXID_LIVE_TOTP_HEX'];
+  if (!key) return process.env['GAMEXID_LIVE_CODE'];
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
+  const digest = createHmac('sha1', Buffer.from(key, 'hex')).update(counter).digest();
+  const n = digest.readUInt32BE(digest[19] & 15) & 0x7fffffff;
+  return String(n % 1000000).padStart(6, '0');
+}
+
 import { test, expect } from '@playwright/test';
 
 function invoice() {
@@ -24,9 +36,18 @@ test('API real: sesión, Aiven, sucursales y PdfPig desde Angular, sin guardar d
   page.on('pageerror', error => errors.push(error.message));
   const login = await page.request.post('/api/access/login', {
     headers: { 'X-Gamexid': '1' },
-    data: { email: process.env['GAMEXID_LIVE_EMAIL'] || 'admin@gamexid.com', password: process.env['GAMEXID_LIVE_PASSWORD'] },
+    data: { username: process.env['GAMEXID_LIVE_USERNAME'], password: process.env['GAMEXID_LIVE_PASSWORD'] },
   });
   expect(login.status()).toBe(200);
+  const {challenge} = await login.json();
+  if (challenge) {
+    const code = stagingCode();
+    expect(code, 'Se requiere un código vigente de la app TOTP de pruebas').toBeTruthy();
+    const verify = await page.request.post('/api/access/verify', {
+      headers: { 'X-Gamexid': '1' }, data: { challenge, code, remember: false },
+    });
+    expect(verify.status()).toBe(200);
+  }
   await page.goto('/dashboard');
   await expect(page.getByLabel('Sucursal de trabajo').locator('option')).toHaveCount(16, { timeout: 20000 });
   await page.goto('/ingresos');

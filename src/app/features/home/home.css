@@ -420,7 +420,7 @@ main,
   align-items: flex-start;
   gap: 12px;
 }
-.match h4 {
+.match h2 {
   margin-top: 4px;
   font-size: 16px;
   color: var(--screen-fg);
@@ -877,7 +877,7 @@ main,
   gap: 32px;
   padding-block: 44px 28px;
 }
-.foot-grid h4 {
+.foot-grid h2 {
   margin-bottom: 12px;
   font: 600 13px var(--body);
   color: var(--k-fg);

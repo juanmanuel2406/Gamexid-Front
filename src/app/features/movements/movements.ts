@@ -1,12 +1,12 @@
 import { Component, ElementRef, Injector, afterNextRender, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { InventoryMovement } from '../../services-gamexid/gamexid-service';
+import { InventoryMovement } from '../../core/gamexid-service';
 import { Workspace } from '../../core/workspace';
 import { InventoryStore } from '../../core/inventory-store';
 import { Icon } from '../../shared/icon';
 import { enterStagger, flash, unfold } from '../../shared/anim';
-import { MOVEMENT_META } from '../../components-gamexid/dashboard/dashboard';
+import { MOVEMENT_META } from '../../features/dashboard/dashboard';
 
 type Scope = 'sede' | 'red';
 
@@ -18,6 +18,11 @@ type Scope = 'sede' | 'red';
   styleUrl: './movements.css',
 })
 export class Movements {
+  print() { window.print(); }
+
+  ngOnDestroy() {
+    if (this.store.page() > 1) this.store.refresh();
+  }
   readonly workspace = inject(Workspace);
   readonly store = inject(InventoryStore);
   private host = inject(ElementRef<HTMLElement>);

@@ -2,7 +2,7 @@ import { BranchCatalog } from '../../shared/branch-catalog';
 import { Component, ElementRef, Injector, afterNextRender, computed, effect, inject, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { InventoryMovement } from '../../services-gamexid/gamexid-service';
+import { InventoryMovement } from '../../core/gamexid-service';
 import { Workspace } from '../../core/workspace';
 import { InventoryStore } from '../../core/inventory-store';
 import { Icon } from '../../shared/icon';

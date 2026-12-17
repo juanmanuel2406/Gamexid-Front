@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { CanActivate, Router } from '@angular/router';
-import { GamexidService } from '../services-gamexid/gamexid-service';
+import { GamexidService } from '../core/gamexid-service';
 import { Workspace } from '../core/workspace';
 import { map, catchError, of } from 'rxjs';
 

@@ -1,10 +1,12 @@
+import { HttpClient } from '@angular/common/http';
+import { User } from '../../core/gamexid-service';
 import { Component, ElementRef, inject, signal, afterNextRender } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { animate, stagger } from 'animejs';
 import { GxIsotype } from '../../shared/gx-isotype';
 import { Icon } from '../../shared/icon';
-import { GamexidService } from '../../services-gamexid/gamexid-service';
+import { GamexidService } from '../../core/gamexid-service';
 import { Workspace } from '../../core/workspace';
 import { reducedMotion, shake } from '../../shared/anim';
 
@@ -20,7 +22,11 @@ export class Login {
   private workspace = inject(Workspace);
   private router = inject(Router);
   private host = inject(ElementRef<HTMLElement>);
-  email = '';
+  private http = inject(HttpClient);
+  challenge = '';
+  code = '';
+  remember = false;
+  username = '';
   password = '';
   readonly visible = signal(false);
   readonly busy = signal(false);
@@ -47,7 +53,11 @@ export class Login {
       ease: 'inOutQuart',
       onComplete: () => {
         animate(this.el('.seam'), { opacity: 0, duration: 250 });
-        animate(this.el('.curtain .top'), { translateY: '-100%', duration: 650, ease: 'inOutQuart' });
+        animate(this.el('.curtain .top'), {
+          translateY: '-100%',
+          duration: 650,
+          ease: 'inOutQuart',
+        });
         animate(this.el('.curtain .bot'), {
           translateY: '100%',
           duration: 650,
@@ -61,15 +71,22 @@ export class Login {
           duration: 700,
           ease: 'outExpo',
         });
-        animate(this.el('.login-card'), { translateY: [24, 0], opacity: [0, 1], duration: 800, delay: 250, ease: 'outExpo' });
+        animate(this.el('.login-card'), {
+          translateY: [24, 0],
+          opacity: [0, 1],
+          duration: 800,
+          delay: 250,
+          ease: 'outExpo',
+        });
       },
     });
   }
   ingresar() {
     if (this.busy()) return;
     this.error.set('');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email.trim())) {
-      this.error.set('Ingresá un email válido.');
+    if (this.challenge) return this.verify();
+    if (!this.username.trim()) {
+      this.error.set('Ingresá tu usuario.');
       shake(this.el('.login-card')[0]);
       return;
     }
@@ -79,8 +96,14 @@ export class Login {
       return;
     }
     this.busy.set(true);
-    this.data.login(this.email.trim().toLowerCase(), this.password).subscribe({
+    this.data.login(this.username.trim().toLowerCase(), this.password).subscribe({
       next: (u) => {
+        if ('challenge' in u) {
+          this.busy.set(false);
+          this.challenge = u.challenge;
+          this.password = '';
+          return;
+        }
         this.workspace.setUser(u);
         this.password = '';
         this.granted.set(true);
@@ -89,7 +112,14 @@ export class Login {
           this.router.navigateByUrl('/dashboard');
         };
         if (reducedMotion()) return go();
-        animate(this.el('.login-wrap'), { opacity: [1, 0], scale: [1, 0.98], duration: 380, delay: 250, ease: 'inQuad', onComplete: go });
+        animate(this.el('.login-wrap'), {
+          opacity: [1, 0],
+          scale: [1, 0.98],
+          duration: 380,
+          delay: 250,
+          ease: 'inQuad',
+          onComplete: go,
+        });
       },
       error: (e) => {
         this.busy.set(false);
@@ -99,17 +129,39 @@ export class Login {
     });
   }
 
+  private verify() {
+    this.busy.set(true);
+    const { challenge, code, remember } = this;
+    this.http.post<User>('/api/access/verify', { challenge, code, remember }).subscribe({
+      next: (user) => {
+        this.workspace.setUser(user);
+        this.router.navigateByUrl('/dashboard');
+      },
+      error: (e) => {
+        this.busy.set(false);
+        this.error.set(this.mensajeDeError(e.status, 'Código inválido o vencido.'));
+      },
+    });
+  }
+
+  back() {
+    this.busy.set(false);
+    this.challenge = this.code = this.password = '';
+    this.error.set('');
+  }
+
   private mensajeDeError(estado: number, mensaje?: string): string {
     if (estado === 429) {
       return 'Demasiados intentos. Esperá un minuto.';
     }
     if (estado === 503) {
-      return mensaje || 'La base de datos no está disponible. Revisá la conexión de la API con MySQL.';
+      return (
+        mensaje || 'La base de datos no está disponible. Revisá la conexión de la API con MySQL.'
+      );
     }
     if (estado === 0) {
       return 'No hay conexión con la API. Verificá que Gamexid.Api esté en ejecución.';
     }
     return mensaje || 'No se pudo iniciar sesión.';
   }
-
 }

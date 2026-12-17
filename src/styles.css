@@ -1632,3 +1632,12 @@
 @media print {
   html:has(app-pc-builder), body:has(app-pc-builder), body:has(app-pc-builder) .shell { background:#fff !important; color:#111 !important; }
 }
+
+@media print {
+  .rail, .topbar, button, app-ai-bot, form, gx-camera { display:none !important; }
+  html, body, .shell, .workspace, .workspace-content, main, section {
+    height:auto !important; overflow:visible !important; display:block !important;
+    background:white !important; color:black !important;
+  }
+  tr { break-inside:avoid; }
+}

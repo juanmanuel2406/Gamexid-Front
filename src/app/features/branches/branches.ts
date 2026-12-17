@@ -3,7 +3,7 @@ import { Component, ElementRef, computed, effect, inject, signal, untracked } fr
 import { FormsModule } from '@angular/forms';
 import { animate } from 'animejs';
 import { DialogModule } from 'primeng/dialog';
-import { Branch, GamexidService } from '../../services-gamexid/gamexid-service';
+import { Branch, GamexidService } from '../../core/gamexid-service';
 import { Workspace } from '../../core/workspace';
 import { InventoryStore } from '../../core/inventory-store';
 import { Icon } from '../../shared/icon';

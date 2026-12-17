@@ -77,13 +77,14 @@
         <i class="loadbar" #loadbar aria-hidden="true"></i>
       </header>
       <main class="contenido">
+        @if (workspace.connection() === 'offline') { <p role="alert">Sin conexión con el servidor.</p> }
         <div class="workspace-content"><router-outlet /></div>
         <footer class="workspace-footer">
           <span>Gamexid · Control de inventario serializado</span>
         </footer>
       </main>
       @if (contextoAsistente(); as contexto) {
-        <app-ai-bot [contexto]="contexto" />
+        @defer (on immediate) { <app-ai-bot [contexto]="contexto" /> }
       }
     </div>
   </div>

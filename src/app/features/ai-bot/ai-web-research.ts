@@ -35,15 +35,15 @@ export interface InvestigacionWeb {
   `,
   styles: `
     :host { display: block; margin-top: 14px; min-width: 0; }
-    section { border: 1px solid #435476; border-radius: 12px; padding: 14px; background: #141a25; color: #edf1fa; overflow-wrap: anywhere; }
-    .etiqueta { color: #b8c9ff; font-size: 11px; font-weight: 600; }
+    section { border: 1px solid #514077; border-radius: 12px; padding: 14px; background: #1b1729; color: #f3efff; overflow-wrap: anywhere; }
+    .etiqueta { color: #ded2ff; font-size: 11px; font-weight: 600; }
     h3 { font-size: 14px; line-height: 1.4; margin: 8px 0 12px; }
     ol { padding-left: 22px; font-size: 12px; }
     li { margin: 6px 0; }
-    a { color: #b7d5ff; text-decoration: underline; }
-    a:focus-visible { outline: 2px solid #b7d5ff; outline-offset: 3px; }
+    a { color: #cbbcff; text-decoration: underline; }
+    a:focus-visible { outline: 2px solid #cbbcff; outline-offset: 3px; }
     iframe { display: block; width: 100%; height: 150px; border: 0; background: white; border-radius: 8px; }
-    small { display: block; color: #c0c9db; font-size: 11px; margin-top: 12px; }
+    small { display: block; color: #c8bfd9; font-size: 11px; margin-top: 12px; }
   `,
 })
 export class AiWebResearch {

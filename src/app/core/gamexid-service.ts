@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
-import { Observable, tap, timeout } from 'rxjs';
+import { Observable, timeout } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
+
+export const isEan = (code: string) => /^(?:\d{8}|\d{12,14})$/.test(code);
 
 export type UserRole = 'Administrator' | 'Manager' | 'Operator';
 
@@ -24,7 +26,7 @@ export interface Product {
 
 export interface BranchStock extends Product { branchId: number; stock: number }
 
-export type UnitStatus = 'Available' | 'Sold' | 'Transferred' | 'Returned';
+export type UnitStatus = 'Available' | 'Sold' | 'Transferred' | 'Returned' | 'InTransit' | 'Removed';
 
 export interface SerializedUnit {
   id: number;
@@ -57,7 +59,7 @@ export interface InventoryMovementItem {
 export interface User {
   id: number;
   fullName: string;
-  email: string;
+  username: string;
   role: UserRole;
   branchId?: number;
   isActive: boolean;
@@ -79,11 +81,10 @@ export interface ProductLookup {
 
 @Injectable({ providedIn: 'root' })
 export class GamexidService {
-  private branches: Branch[] = [];
   constructor(private http: HttpClient) {}
 
-  login(email: string, password: string): Observable<User> {
-    return this.http.post<User>('/api/access/login', { email, password });
+  login(username: string, password: string) {
+    return this.http.post<User | {challenge: string}>('/api/access/login', { username, password });
   }
   session(): Observable<User> { return this.http.get<User>('/api/access/me'); }
   logout(): Observable<void> { return this.http.post<void>('/api/access/logout', {}); }
@@ -91,8 +92,8 @@ export class GamexidService {
   getProductos(): Observable<Product[]> {
     return this.http.get<Product[]>('/api/products').pipe(timeout(15000));
   }
-  getStock(branchId: number, search = ''): Observable<BranchStock[]> {
-    return this.http.get<BranchStock[]>('/api/inventory/stock', { params: { branchId, search } }).pipe(timeout(15000));
+  getStock(branchId: number, search = '', page = 1): Observable<BranchStock[]> {
+    return this.http.get<BranchStock[]>('/api/inventory/stock', { params: { branchId, search, page } }).pipe(timeout(15000));
   }
   buscarProductoPorCodigo(code: string): Observable<ProductLookup> {
     return this.http.get<ProductLookup>('/api/products/lookup', { params: { code: code.trim() } }).pipe(timeout(15000));
@@ -100,12 +101,8 @@ export class GamexidService {
   crearProducto(dto: { sku: string; name: string; ean: string; requiresSerialNumber: boolean }): Observable<Product> {
     return this.http.post<Product>('/api/products', { ...dto, sku: dto.sku.trim(), name: dto.name.trim(), ean: dto.ean.trim() });
   }
-  getDeposito(): Branch {
-    return this.branches.find(b => b.code === 'DEP-CENTRAL') ??
-      { id: 0, code: 'DEP-CENTRAL', name: 'Depósito pendiente de conexión', isActive: false };
-  }
   getSucursales(): Observable<Branch[]> {
-    return this.http.get<Branch[]>('/api/branches').pipe(timeout(15000), tap(branches => this.branches = branches));
+    return this.http.get<Branch[]>('/api/branches').pipe(timeout(15000));
   }
   crearSucursal(dto: { code: string; name: string; address?: string }): Observable<Branch> {
     return this.http.post<Branch>('/api/branches', dto);
@@ -113,8 +110,8 @@ export class GamexidService {
   getUnidadesDeProducto(productId: number, branchId?: number): Observable<SerializedUnit[]> {
     return this.http.get<SerializedUnit[]>('/api/products/' + productId + '/units', { params: branchId ? { branchId } : {} });
   }
-  getMovimientos(): Observable<InventoryMovement[]> {
-    return this.http.get<InventoryMovement[]>('/api/inventory/movements').pipe(timeout(15000));
+  getMovimientos(page = 1): Observable<InventoryMovement[]> {
+    return this.http.get<InventoryMovement[]>('/api/inventory/movements', page === 1 ? {} : { params: { page } }).pipe(timeout(15000));
   }
   registrarIngreso(dto: {
     destinationBranchId: number; notes?: string;

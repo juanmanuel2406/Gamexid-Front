@@ -6,7 +6,7 @@ export default defineConfig({
   use: {
     baseURL: process.env['GAMEXID_TEST_URL'] || 'http://127.0.0.1:4200',
     browserName: 'chromium',
-    channel: 'msedge',
+    channel: process.env['CI'] ? undefined : 'msedge',
   },
   webServer: process.env['GAMEXID_TEST_URL']
     ? undefined

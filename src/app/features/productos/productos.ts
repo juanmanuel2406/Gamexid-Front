@@ -13,7 +13,7 @@ import {
   Product,
   BranchStock,
   SerializedUnit,
-} from '../../services-gamexid/gamexid-service';
+} from '../../core/gamexid-service';
 import { Workspace } from '../../core/workspace';
 import { Icon } from '../../shared/icon';
 import { InventoryStore } from '../../core/inventory-store';
@@ -108,7 +108,11 @@ export class Productos {
       this.inventory.set(inventory);
     });
   }
-  cargar(branch = this.stockBranchId(), search = this.filtro()) {
+  readonly page = signal(1);
+  changePage(delta: number) {
+    this.cargar(this.stockBranchId(), this.filtro(), this.page() + delta);
+  }
+  cargar(branch = this.stockBranchId(), search = this.filtro(), page = 1) {
     if (!branch) return;
     const version = ++this.versionCarga;
     this.loading.set(true);
@@ -116,10 +120,11 @@ export class Productos {
     this.networkError.set(false);
     this.consultaSedes?.unsubscribe();
     this.consultaStock?.unsubscribe();
-    this.consultaStock = this.data.getStock(branch, search).subscribe({
+    this.consultaStock = this.data.getStock(branch, search, page).subscribe({
       next: (p) => {
         if (version !== this.versionCarga) return;
         this.loading.set(false);
+        this.page.set(page);
         this.productos.set(p);
         this.cargarStockDeSedes(version, search);
         if (!this.entered) {
@@ -146,7 +151,7 @@ export class Productos {
     if (!branches.length || !this.productos().length) return;
     this.consultaSedes = forkJoin(
       branches.map((b) =>
-        b.id === this.stockBranchId() ? of(this.productos()) : this.data.getStock(b.id, search),
+        b.id === this.stockBranchId() ? of(this.productos()) : this.data.getStock(b.id, search, this.page()),
       ),
     ).subscribe({
       next: (all) => {

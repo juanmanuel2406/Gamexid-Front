@@ -4,7 +4,7 @@ import { mockInventory } from './mock-api';
 test.beforeEach(async ({ page }) => {
   await mockInventory(page);
   await page.route('**/api/access/me', r => r.fulfill({ json: { id: 1, fullName: 'QA', role: 'Administrator' } }));
-  await page.route('**/api/access/health', r => r.fulfill({ json: { status: 'ok' } }));
+  await page.route('**/api/health/ready', r => r.fulfill({ json: { status: 'ok' } }));
   await page.route('**/api/access/integrations', r => r.fulfill({ json: { pdfPig: true } }));
 });
 

@@ -1,0 +1,96 @@
+<h1>Stock · {{ workspace.branch()?.name }}</h1>
+<section>
+  <h2>Movimientos por serial</h2>
+  <p>En tránsito hacia esta sede · {{ transit.join(', ') || 'Sin envíos pendientes' }}</p>
+  <form (ngSubmit)="apply()">
+    <label
+      >Operación<select name="action" [(ngModel)]="action">
+        @for (item of actions; track item[0]) {
+          <option [value]="item[0]">{{ item[1] }}</option>
+        }
+      </select></label
+    >
+    @if (action === 'send') {
+      <label
+        >Destino<select name="destination" [(ngModel)]="destination">
+          @for (b of workspace.branches(); track b.id) {
+            @if (b.isActive && b.id !== workspace.branchId()) {
+              <option [ngValue]="b.id">{{ b.name }}</option>
+            }
+          }
+        </select></label
+      >
+    }
+    <label
+      >Serial<input
+        name="serial"
+        [(ngModel)]="serial"
+        (ngModelChange)="history = []"
+        maxlength="100"
+    /></label>
+    <label>Motivo del movimiento<input name="reason" [(ngModel)]="reason" maxlength="300" /></label>
+    <button [disabled]="busy || !serial.trim() || !workspace.branchId()">Registrar</button>
+    <button type="button" [disabled]="!serial.trim()" (click)="lookup()">Ver historial</button>
+  </form>
+  <gx-camera (scan)="serial = $event; history = []" />
+  @for (row of history; track row.id) {
+    <p>
+      {{ row.createdAtUtc }} · {{ row.type }} · {{ name(row.sourceBranchId) }} →
+      {{ name(row.destinationBranchId) }} · {{ row.notes }}
+    </p>
+  }
+</section>
+<section>
+  <h2>Conteo físico de unidades con serial</h2>
+  <label
+    >Un serial por línea<textarea
+      rows="4"
+      [(ngModel)]="scanned"
+      (ngModelChange)="report = undefined"
+    ></textarea>
+  </label>
+  <button (click)="count()">Comparar con el sistema</button>
+  @if (report) {
+    <p>Faltantes · {{ report.missing.join(', ') || 'Ninguno' }}</p>
+    <p>Sobrantes · {{ report.extra.join(', ') || 'Ninguno' }}</p>
+  }
+</section>
+<section>
+  <h2>Existencias por producto</h2>
+  <div class="row">
+    <label>Alerta de stock mínimo<input type="number" min="0" [(ngModel)]="threshold" /></label>
+    <button (click)="print()">Imprimir página o guardar PDF</button>
+  </div>
+  @if (loading()) {
+    <p role="status">Consultando stock…</p>
+  }
+  <table>
+    <thead>
+      <tr>
+        <th>Producto</th>
+        <th>SKU</th>
+        <th>Stock</th>
+        <th>Alerta</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (p of stock; track p.id) {
+        <tr>
+          <td>{{ p.name }}</td>
+          <td>{{ p.sku }}</td>
+          <td>{{ p.stock }}</td>
+          <td>{{ p.stock <= threshold ? 'Stock bajo' : '' }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="4">Sin productos</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <div class="row">
+    <button [disabled]="page === 1 || loading()" (click)="load(page - 1)">Anterior</button>
+    Página {{ page }}
+    <button [disabled]="stock.length < 100 || loading()" (click)="load(page + 1)">Siguiente</button>
+  </div>
+</section>

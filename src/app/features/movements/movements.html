@@ -1,4 +1,8 @@
 <div class="page-head">
+  <button class="btn-secundario" (click)="print()">Imprimir o guardar PDF</button>
+  <button class="btn-secundario" [disabled]="store.page() === 1 || store.loading()" (click)="store.changePage(-1)">Anterior</button>
+  <span>Página {{ store.page() }}</span>
+  <button class="btn-secundario" [disabled]="store.movements().length < 100 || store.loading()" (click)="store.changePage(1)">Siguiente</button>
   <div>
     <p class="eyebrow">Trazabilidad / {{ scope() === 'red' ? 'Toda la red' : workspace.branch()?.name }}</p>
     <h1 class="page-title">Auditoría de movimientos</h1>
@@ -49,7 +53,7 @@
             <span class="tag-gx {{ meta[m.type]?.tone }}"
               ><gx-icon [name]="meta[m.type]?.icon || 'adjust'" [size]="13" />{{ m.type }} · #{{ m.id }}</span
             >
-            <h3>{{ products(m) }}</h3>
+            <h2>{{ products(m) }}</h2>
           </div>
           <div class="when">
             {{ m.createdAtUtc | date: 'dd MMM, HH:mm' }}<br />{{ m.registeredByUserId ? 'Usuario #' + m.registeredByUserId : 'Sistema' }}
@@ -77,7 +81,7 @@
     } @empty {
       <div class="empty">
         <gx-icon name="history" [size]="28" />
-        <h3>Sin movimientos para este filtro</h3>
+        <h2>Sin movimientos para este filtro</h2>
         <p>Probá con otro tipo o con "Toda la red".</p>
       </div>
     }

@@ -4,8 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
 import { TagModule } from 'primeng/tag';
 import { SkeletonModule } from 'primeng/skeleton';
-import { GamexidService, Product } from '../../services-gamexid/gamexid-service';
-import { OrdersService, BranchOrder, OrderLine } from '../../services-gamexid/orders';
+import { GamexidService, Product } from '../../core/gamexid-service';
+import { OrdersService, BranchOrder, OrderLine } from '../../core/orders';
 import { Workspace } from '../../core/workspace';
 import { Icon } from '../../shared/icon';
 import { Intake, Extraction } from '../../features/intake/intake';
@@ -38,8 +38,14 @@ export class Sucursales implements OnInit {
   constructor() {
     effect(() => {
       const branch = this.workspace.branchId();
-      untracked(() => { this.pedidos.set([]); this.total.set(0); if (this.draft()?.branchId !== branch) this.draft.set(null); this.selectedLine.set(null);
-        this.error.set(''); if (branch) void this.load(1, branch); });
+      untracked(() => {
+        this.pedidos.set([]);
+        this.total.set(0);
+        if (this.draft()?.branchId !== branch) this.draft.set(null);
+        this.selectedLine.set(null);
+        this.error.set('');
+        if (branch) void this.load(1, branch);
+      });
     });
   }
   async load(page = 1, branch = this.workspace.branchId()) {
@@ -58,20 +64,18 @@ export class Sucursales implements OnInit {
       if (version === this.loadVersion) this.loading.set(false);
     }
   }
-  readonly branches = computed(() =>
-    this.workspace
-      .branches()
-      .filter(
-        (b) =>
-          b.id !== this.data.getDeposito().id &&
-          (b.isActive ||
-            this.pedidos().some((p) => p.id === this.draft()?.id && p.branchId === b.id)),
-      ),
-  );
+  readonly branches = computed(() => {
+    const draftId = this.draft()?.id;
+    const originalBranch = this.pedidos().find(p => p.id === draftId)?.branchId;
+    return this.workspace.branches().filter(b =>
+      b.code !== 'DEP-CENTRAL' && (b.isActive || b.id === originalBranch)
+    );
+  });
+
   readonly filtered = computed(() =>
     this.pedidos().filter((p) => p.branchId === this.workspace.branchId()),
   );
-  async ngOnInit() {
+  ngOnInit() {
     this.data
       .getProductos()
       .subscribe({
@@ -79,11 +83,16 @@ export class Sucursales implements OnInit {
         error: () => this.workspace.notify('No se pudo cargar el catálogo.', 'error'),
       });
   }
-  nuevo() {
+
+  private resetScanner() {
     this.error.set('');
     this.selectedLine.set(null);
     this.scanCode = '';
     this.serialCode = '';
+  }
+
+  nuevo() {
+    this.resetScanner();
     this.draft.set({
       id: crypto.randomUUID(),
       reference: '',
@@ -96,10 +105,7 @@ export class Sucursales implements OnInit {
     });
   }
   editar(order: BranchOrder) {
-    this.error.set('');
-    this.selectedLine.set(null);
-    this.scanCode = '';
-    this.serialCode = '';
+    this.resetScanner();
     this.draft.set(structuredClone(order));
   }
   agregar() {
@@ -110,11 +116,24 @@ export class Sucursales implements OnInit {
   parsed(result: Extraction) {
     this.draft.update((d) => {
       if (!d) return null;
-      const lines = result.source === 'preview' ? (d.pdf === result.file ? d.lines : []) : result.lines.map(line => ({
-        ean: line.ean, sku: line.sku, name: line.name, expected: line.expected, received: 0,
-        unitPrice: line.unitPrice, total: line.total, currency: line.currency,
-        suggestedEan: line.suggestedEan, suggestedQuantity: line.suggestedQuantity, warnings: line.warnings, catalogStatus: line.catalogStatus, catalogName: line.catalogName,
-      }));
+      const previousLines = d.pdf === result.file ? d.lines : [];
+      const lines = result.source === 'preview'
+        ? previousLines
+        : result.lines.map(line => ({
+            ean: line.ean,
+            sku: line.sku,
+            name: line.name,
+            expected: line.expected,
+            received: 0,
+            unitPrice: line.unitPrice,
+            total: line.total,
+            currency: line.currency,
+            suggestedEan: line.suggestedEan,
+            suggestedQuantity: line.suggestedQuantity,
+            warnings: line.warnings,
+            catalogStatus: line.catalogStatus,
+            catalogName: line.catalogName,
+          }));
       const referencia = this.obtenerReferencia(d, result);
       return { ...d, ...referencia, pdf: result.file, fileName: result.file.name, lines };
     });
@@ -122,56 +141,42 @@ export class Sucursales implements OnInit {
 
   confirmarCodigo(line: OrderLine) {
     if (!line.suggestedEan || !line.suggestedQuantity) return;
-    line.ean = line.suggestedEan; line.expected = line.suggestedQuantity;
-    line.catalogStatus = 'exact'; line.suggestedEan = null; line.suggestedQuantity = null;
+    line.ean = line.suggestedEan;
+    line.expected = line.suggestedQuantity;
+    line.catalogStatus = 'exact';
+    line.suggestedEan = null;
+    line.suggestedQuantity = null;
     line.warnings = (line.warnings || []).filter(w => !w.startsWith('Cantidad') && !w.startsWith('El código'));
   }
   cambiarDestino() {
     this.draft.update(d => d ? { ...d, lines: d.lines.map(l => ({ ...l, catalogStatus: undefined, catalogName: null, suggestedEan: null, suggestedQuantity: null })) } : null);
   }
 
-  private obtenerReferencia(pedido: BranchOrder, resultado: Extraction) {
-    let numeroDetectado = '';
-    if (resultado.source === 'pdfpig') {
-      numeroDetectado = resultado.reference?.trim() || '';
-    }
-    const mismoArchivo = pedido.pdf === resultado.file;
-    const referenciaManual =
-      pedido.referenceSource === 'manual' || (!pedido.referenceSource && !!pedido.reference.trim());
+  private obtenerReferencia(
+    pedido: BranchOrder,
+    resultado: Extraction,
+  ): Pick<BranchOrder, 'reference' | 'referenceSource'> {
+    const detected = resultado.source === 'pdfpig' && resultado.reference?.trim();
+    if (detected) return { reference: detected, referenceSource: 'pdf' };
 
-    let reference = numeroDetectado;
-    if (!reference && (referenciaManual || (mismoArchivo && resultado.source !== 'pdfpig'))) {
-      reference = pedido.reference;
+    const manual = pedido.referenceSource === 'manual' || !pedido.referenceSource;
+    const sameFile = pedido.pdf === resultado.file && resultado.source !== 'pdfpig';
+    if (pedido.reference.trim() && (manual || sameFile)) {
+      return {
+        reference: pedido.reference,
+        referenceSource: manual ? 'manual' : pedido.referenceSource,
+      };
     }
-
-    let referenceSource: BranchOrder['referenceSource'] = 'missing';
-    if (numeroDetectado) {
-      referenceSource = 'pdf';
-    } else if (reference.trim()) {
-      referenceSource = pedido.referenceSource;
-      if (referenciaManual) {
-        referenceSource = 'manual';
-      }
-    }
-    return { reference, referenceSource };
+    return { reference: '', referenceSource: 'missing' };
   }
 
   totales(pedido: BranchOrder) {
     let totalPesos = 0;
     let totalDolares = 0;
     for (const linea of pedido.lines) {
-      let importe = linea.total;
-      if (importe == null) {
-        importe = 0;
-        if (linea.unitPrice != null && linea.expected) {
-          importe = linea.unitPrice * linea.expected;
-        }
-      }
-      if (linea.currency === 'ARS') {
-        totalPesos += importe || 0;
-      } else if (linea.currency === 'USD') {
-        totalDolares += importe || 0;
-      }
+      const importe = linea.total ?? (linea.unitPrice ?? 0) * (linea.expected ?? 0);
+      if (linea.currency === 'ARS') totalPesos += importe;
+      if (linea.currency === 'USD') totalDolares += importe;
     }
     return {
       ars: this.formatearImporte(totalPesos),

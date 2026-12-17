@@ -22,7 +22,7 @@ import { GxIsotype } from './shared/gx-isotype';
 import { Workspace } from './core/workspace';
 import { NetActivity } from './core/net-activity';
 import { InventoryStore } from './core/inventory-store';
-import { GamexidService } from './services-gamexid/gamexid-service';
+import { GamexidService } from './core/gamexid-service';
 import { reducedMotion } from './shared/anim';
 import { PcBuilderStore } from './features/pc-builder/pc-builder-store';
 import { AiBot } from './features/ai-bot/ai-bot';
@@ -66,7 +66,7 @@ export class App {
 
   readonly login = computed(() => {
     const path = this.url().split(/[?#]/)[0];
-    return path === '/' || path === '' || path.startsWith('/login');
+    return !this.navigation.some(item => item.url === path);
   });
   private introPlayed = false;
   readonly navigation: NavItem[] = [
@@ -76,6 +76,8 @@ export class App {
     { url: '/productos', icon: 'package', name: 'Productos por sede', short: 'Productos', key: '3', accent: 'var(--k-sec-prod)' },
     { url: '/sedes', icon: 'pin', name: 'Red de sedes', short: 'Sedes', key: '4', accent: 'var(--k-sec-sedes)' },
     { url: '/movimientos', icon: 'history', name: 'Auditoría de movimientos', short: 'Movimientos', key: '5', accent: 'var(--k-sec-mov)' },
+    { url: '/stock', icon: 'package', name: 'Control de stock', short: 'Stock', key: '8', accent: 'var(--k-brand)' },
+    { url: '/cuenta', icon: 'shield', name: 'Cuenta y usuarios', short: 'Cuenta', key: '9', accent: 'var(--k-brand)' },
     { url: '/sucursales', icon: 'file', name: 'Pedidos a sucursal', short: 'Pedidos', key: '6', accent: 'var(--k-sec-ped)' },
   ];
   readonly current = computed(() => this.navigation.find((n) => this.url().startsWith(n.url)));
@@ -178,7 +180,7 @@ export class App {
 
   private isPublic(url: string) {
     const path = url.split(/[?#]/)[0];
-    return path === '/' || path === '' || path.startsWith('/login');
+    return !this.navigation.some(item => item.url === path);
   }
   @HostListener('document:keydown', ['$event'])
   shortcut(e: KeyboardEvent) {

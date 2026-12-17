@@ -40,7 +40,7 @@
     } @else {
       <div class="empty">
         <gx-icon name="scan" [size]="32" />
-        <h3>Listo para recibir mercadería</h3>
+        <h2>Listo para recibir mercadería</h2>
         <p>No hay ingresos en esta sucursal. Creá uno y empezá por el EAN.</p>
         <button class="btn-secundario" (click)="iniciarIngreso()" [disabled]="!depot.id">Abrir terminal</button>
       </div>
@@ -85,6 +85,7 @@
           <i class="laser" #laser></i>
           <div class="readout"><span>{{ scanLabel() }}</span><span>EAN-13 · SKU · SERIAL</span></div>
         </div>
+        <gx-camera (scan)="ean = $event; validarEan()" />
         <label for="ean-scanner-input" class="form-label">EAN, SKU o serial registrado</label>
         <div class="scan-input">
           <input
@@ -200,6 +201,7 @@
               (keyup.enter)="capture(item)"
               placeholder="Escaneá o escribí cada número de serie"
             ></textarea>
+            <gx-camera (scan)="edit(item, item.text + '\n' + $event)" />
             <div class="serial-chips" [id]="'captures-' + item.product.id">
               @for (sn of item.serials; track $index; let last = $last) {
                 <span

@@ -8,34 +8,36 @@ export const routes: Routes = [
   },
   {
     path: 'login',
-    loadComponent: () => import('./components-gamexid/login/login').then((m) => m.Login),
+    loadComponent: () => import('./features/login/login').then((m) => m.Login),
   },
   {
     path: '',
     canActivate: [AuthGuard],
     canActivateChild: [AuthGuard],
     children: [
+      { path: 'cuenta', loadComponent: () => import('./features/account/account').then(m => m.Account) },
+      { path: 'stock', loadComponent: () => import('./features/stock/stock').then(m => m.Stock) },
       { path: 'arma-tu-pc', loadComponent: () => import('./features/pc-builder/pc-builder').then(m => m.PcBuilder) },
       { path: 'integracion', pathMatch: 'full', redirectTo: 'productos' },
       {
         path: 'dashboard',
         loadComponent: () =>
-          import('./components-gamexid/dashboard/dashboard').then((m) => m.Dashboard),
+          import('./features/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
         path: 'productos',
         loadComponent: () =>
-          import('./components-gamexid/productos/productos').then((m) => m.Productos),
+          import('./features/productos/productos').then((m) => m.Productos),
       },
       {
         path: 'ingresos',
         loadComponent: () =>
-          import('./components-gamexid/ingresos/ingresos').then((m) => m.Ingresos),
+          import('./features/ingresos/ingresos').then((m) => m.Ingresos),
       },
       {
         path: 'sucursales',
         loadComponent: () =>
-          import('./components-gamexid/sucursales/sucursales').then((m) => m.Sucursales),
+          import('./features/sucursales/sucursales').then((m) => m.Sucursales),
       },
       {
         path: 'sedes',
@@ -48,5 +50,5 @@ export const routes: Routes = [
       { path: 'auditoria', pathMatch: 'full', redirectTo: 'dashboard' },
     ],
   },
-  { path: '**', redirectTo: '' },
+  { path: '**', loadComponent: () => import('./features/not-found').then(m => m.NotFound) },
 ];

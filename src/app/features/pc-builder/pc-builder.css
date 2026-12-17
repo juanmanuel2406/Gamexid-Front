@@ -215,3 +215,8 @@ select { background: var(--surface); color: var(--k-fg); border: 1px solid var(-
   .document-lines thead { display:table-header-group; }
   .document-lines tr, .document-totals { break-inside:avoid; }
 }
+
+@media (max-width: 720px) {
+  .builder .topbar { position: sticky; top: 0; z-index: 4; background: var(--surface, #15151e); }
+  .running { flex-wrap: wrap; gap: 4px; }
+}

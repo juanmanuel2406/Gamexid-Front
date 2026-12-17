@@ -44,7 +44,7 @@ test('PDF: rechaza archivos falsos y extrae datos bajo botón', async ({ page })
   await expect(page.getByRole('button', { name: 'Descargar original' })).toBeVisible();
 });
 test('sesión inválida redirige al login y logo responsive', async ({ page }) => {
-  await page.route('**/api/access/health', (route) => route.fulfill({ json: { status: 'ok' } }));
+  await page.route('**/api/health/ready', (route) => route.fulfill({ json: { status: 'ok' } }));
   await page.route('**/api/access/integrations', (route) =>
     route.fulfill({ json: { pdfPig: true } }),
   );
@@ -58,7 +58,7 @@ test('sesión inválida redirige al login y logo responsive', async ({ page }) =
 });
 test.beforeEach(async ({ page }) => {
   await mockInventory(page);
-  await page.route('**/api/access/health', (route) => route.fulfill({ json: { status: 'ok' } }));
+  await page.route('**/api/health/ready', (route) => route.fulfill({ json: { status: 'ok' } }));
   await page.route('**/api/access/integrations', (route) =>
     route.fulfill({ json: { pdfPig: true } }),
   );
@@ -472,4 +472,33 @@ test('código y cantidad sugeridos requieren confirmación y se descartan con ot
   await expect(page.getByLabel('Pedido',{exact:true})).toHaveValue('2');
   await page.locator('#pedido-pdf').setInputFiles({name:'otro.pdf',mimeType:'application/pdf',buffer:invoicePdf()});
   await expect(page.locator('.pedido-linea')).toHaveCount(0);
+});
+
+test('el login pide el segundo factor antes de navegar', async ({ page }) => {
+  await page.route('**/api/access/login', r => r.fulfill({json: {challenge: 'qa'}}));
+  await page.route('**/api/access/verify', r => r.fulfill({json: {id: 1, fullName: 'QA', role: 'Administrator'}}));
+  await page.goto('/login');
+  await page.locator('#login-username').fill('Usuario Demo');
+  await page.locator('#login-password').fill('test-password');
+  await page.getByRole('button', {name: 'Ingresar'}).click();
+  await expect(page).toHaveURL(/login/);
+  await page.getByLabel(/Código de la app/).fill('123456');
+  await page.getByRole('button', {name: 'Verificar', exact: true}).click();
+  await expect(page).toHaveURL(/dashboard/);
+});
+
+test('conteo físico informa seriales faltantes y sobrantes', async ({ page }) => {
+  await page.route('**/api/inventory/transit?*', r => r.fulfill({json: ['EN-CAMINO']}));
+  await page.route('**/api/inventory/count', r => r.fulfill({json: {missing: ['GX-1'], extra: ['GX-2']}}));
+  await page.goto('/stock');
+  await expect(page.getByText(/EN-CAMINO/)).toBeVisible();
+  await page.getByLabel('Un serial por línea').fill('GX-2');
+  await page.getByRole('button', {name: 'Comparar con el sistema'}).click();
+  await expect(page.getByText(/Faltantes · GX-1/)).toBeVisible();
+  await expect(page.getByText(/Sobrantes · GX-2/)).toBeVisible();
+});
+
+test('una dirección desconocida muestra el error 404', async ({ page }) => {
+  await page.goto('/sin-ruta');
+  await expect(page.getByRole('heading', {name: /404/})).toBeVisible();
 });

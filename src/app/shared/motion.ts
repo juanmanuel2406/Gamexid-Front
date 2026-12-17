@@ -1,13 +1,10 @@
 import { Injectable } from '@angular/core';
 import { animate } from 'animejs';
-import { shake } from './anim';
+import { reducedMotion } from './anim';
 @Injectable({ providedIn: 'root' })
 export class Motion {
   private audio?: AudioContext;
   enabled = false;
-  private reduced() {
-    return matchMedia('(prefers-reduced-motion: reduce)').matches;
-  }
   async enableFeedback(enabled: boolean) {
     this.enabled = enabled;
     if (enabled) {
@@ -20,7 +17,7 @@ export class Motion {
     }
   }
   accepted(element?: HTMLElement | null) {
-    if (element && !this.reduced())
+    if (element && !reducedMotion())
       animate(element, { scale: [0.985, 1], opacity: [0.55, 1], duration: 220, ease: 'outQuad' });
     if (this.enabled) {
       navigator.vibrate?.(35);
@@ -37,11 +34,8 @@ export class Motion {
       }
     }
   }
-  discrepancy(element: HTMLElement) {
-    shake(element);
-  }
   laser(element: HTMLElement) {
-    return this.reduced()
+    return reducedMotion()
       ? undefined
       : animate(element, {
           translateY: [0, 130],

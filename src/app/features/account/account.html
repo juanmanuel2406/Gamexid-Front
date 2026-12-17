@@ -1,0 +1,119 @@
+<h1>Mi cuenta</h1>
+<section>
+  <h2>Cambiar contraseña</h2>
+  <form (ngSubmit)="change()">
+    <label
+      >Actual<input
+        type="password"
+        name="current"
+        autocomplete="current-password"
+        [(ngModel)]="current"
+    /></label>
+    <label
+      >Nueva · mínimo 12 caracteres<input
+        type="password"
+        name="new"
+        autocomplete="new-password"
+        [(ngModel)]="password"
+    /></label>
+    <button [disabled]="busy || password.length < 12">Guardar y salir</button>
+  </form>
+</section>
+@if (workspace.isAdmin()) {
+  <section>
+    <h2>App autenticadora</h2>
+    @if (setup) {
+      <p>Agregá esta clave en tu app TOTP y escribí el código para activar la verificación.</p>
+      <p>{{ setup.key }}</p>
+      <label>Código<input [(ngModel)]="code" maxlength="6" inputmode="numeric" /></label>
+    }
+    <button [disabled]="busy" (click)="enroll()">
+      {{ setup ? 'Confirmar y salir' : 'Configurar app' }}
+    </button>
+  </section>
+  <section>
+    <h2>Usuarios</h2>
+    <form #accountForm="ngForm" (ngSubmit)="accountForm.valid && save()">
+      <label
+        >Nombre<input name="name" required maxlength="120" [(ngModel)]="user.fullName"
+      /></label>
+      <label
+        >Usuario<input
+          name="username"
+          [disabled]="!!user.id"
+          [(ngModel)]="user.username"
+          maxlength="160"
+          required
+      /></label>
+      <label
+        >{{ user.id ? 'Nueva contraseña (opcional)' : 'Contraseña inicial' }}
+        <input
+          name="newPassword"
+          type="password"
+          autocomplete="new-password"
+          [(ngModel)]="newPassword"
+          minlength="12"
+          maxlength="72"
+          [required]="!user.id"
+          placeholder="Mínimo 12 caracteres"
+        />
+      </label>
+      <label
+        >Rol<select name="role" [(ngModel)]="user.role">
+          <option value="Operator">Operador</option>
+          <option value="Administrator">Administrador</option>
+        </select></label
+      >
+      @if (user.role === 'Operator') {
+        <label
+          >Sucursal<select name="branch" required [(ngModel)]="user.branchId">
+            @for (branch of workspace.selectableBranches(); track branch.id) {
+              <option [ngValue]="branch.id">{{ branch.name }}</option>
+            }
+          </select></label
+        >
+      }
+      @if (user.id) {
+        <label>Activo<input name="active" type="checkbox" [(ngModel)]="user.isActive" /></label>
+      }
+      <button [disabled]="busy || !accountForm.valid">
+        {{ user.id ? 'Guardar' : 'Crear usuario' }}
+      </button>
+      @if (user.id) {
+        <button type="button" (click)="user = empty(); newPassword = ''">Cancelar</button>
+      }
+    </form>
+    <table>
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Usuario</th>
+          <th>Rol y sucursal</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of users; track row.id) {
+          <tr>
+            <td>{{ row.fullName }}</td>
+            <td>{{ row.username }}</td>
+            <td>
+              {{
+                row.role === 'Administrator'
+                  ? 'Administrador'
+                  : 'Operador · ' + branchName(row.branchId)
+              }}
+            </td>
+            <td>{{ row.isActive ? 'Activo' : 'Baja' }}</td>
+            <td>
+              <button [disabled]="workspace.user()?.id === row.id" (click)="edit(row)">
+                Editar
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}

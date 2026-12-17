@@ -5,7 +5,7 @@ import {
   InventoryMovement,
   Product,
   SerializedUnit,
-} from '../services-gamexid/gamexid-service';
+} from '../core/gamexid-service';
 
 @Injectable({ providedIn: 'root' })
 export class InventoryStore {
@@ -29,6 +29,24 @@ export class InventoryStore {
     return map;
   });
 
+  readonly page = signal(1);
+  private pageRequest = 0;
+  changePage(delta: number) {
+    if (this.loading()) return;
+    this.loading.set(true);
+    const request = ++this.pageRequest;
+    const page = this.page() + delta;
+    this.data.getMovimientos(page).pipe(finalize(() => this.loading.set(false))).subscribe({
+      next: rows => {
+        if (request !== this.pageRequest || (!rows.length && page > 1)) return;
+        this.movements.set(rows);
+        this.page.set(page);
+        this.error.set('');
+      },
+      error: () => this.error.set('No se pudo cargar la página.'),
+    });
+  }
+
   refresh() {
     if (this.loading()) return;
     this.loading.set(true);
@@ -49,6 +67,7 @@ export class InventoryStore {
       .subscribe({
         next: ({ movements, units }) => {
           this.movements.set(movements);
+          this.page.set(1);
           this.units.set(units.flat());
           this.lastTopId = movements[0]?.id ?? 0;
           this.loaded.set(true);
@@ -60,6 +79,7 @@ export class InventoryStore {
   }
 
   poll() {
+    if (this.page() !== 1) return;
     if (this.loading()) return;
     this.data.getMovimientos().subscribe({
       next: (movements) => {
@@ -88,6 +108,8 @@ export class InventoryStore {
     this.timer = undefined;
   }
   reset() {
+    this.pageRequest++;
+    this.page.set(1);
     this.stop();
     this.products.set([]);
     this.units.set([]);

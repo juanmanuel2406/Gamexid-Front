@@ -115,7 +115,7 @@ header small { display: flex; align-items: center; gap: 8px; margin-top: 3px; co
 .sugerencias { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .capacidades { display: flex; flex-wrap: wrap; gap: 6px; }
 .capacidades span { padding: 4px 9px; border: 1px solid #514077; border-radius: 20px; color: #ded2ff; background: #241b38; font-size: 11px; }
-.capacidades span:nth-child(2) { background: #142b34; border-color: #2c6475; color: #a8e4ee; }
+.capacidades span:nth-child(2) { background: var(--k-surface); border-color: var(--k-brand); color: var(--k-fg); }
 .capacidades span:nth-child(3) { background: #192e24; border-color: #3a624b; color: #b4e6c5; }
 .sugerencias button,
 .reintentar {

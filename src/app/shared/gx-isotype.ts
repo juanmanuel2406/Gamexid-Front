@@ -1,3 +1,4 @@
+import { reducedMotion } from './anim';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -69,7 +70,7 @@ export class GxIsotype implements AfterViewInit, OnDestroy {
 
   draw() {
     this.stop();
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (reducedMotion()) return;
     const root = this.svg().nativeElement;
     const corners = Array.from(root.querySelectorAll<SVGPathElement>('.corner'));
     const [arc] = svg.createDrawable(root.querySelector('.g')!);

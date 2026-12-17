@@ -1,3 +1,4 @@
+import { reducedMotion } from '../../shared/anim';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -40,7 +41,7 @@ export class Home implements AfterViewInit, OnDestroy {
   private observers: IntersectionObserver[] = [];
   private cleanups: (() => void)[] = [];
   private token = 0;
-  private readonly reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private readonly reduced = reducedMotion();
   private readonly spring = spring({ mass: 1, stiffness: 80, damping: 10, velocity: 0 });
 
   readonly year = new Date().getFullYear();

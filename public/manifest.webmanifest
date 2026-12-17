@@ -1,0 +1,16 @@
+{
+  "name": "Gamexid \u00b7 Inventario",
+  "short_name": "Gamexid",
+  "start_url": "/ingresos",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#15151e",
+  "theme_color": "#15151e",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

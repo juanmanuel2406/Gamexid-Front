@@ -21,7 +21,7 @@ async function contraste(elemento: Locator) {
 test('tema oscuro: login, formularios y pedidos conservan legibilidad', async ({ page }) => {
   await mockInventory(page);
   await page.route('**/api/access/me', r => r.fulfill({ json: { id: 1, fullName: 'QA', role: 'Administrator' } }));
-  await page.route('**/api/access/health', r => r.fulfill({ json: { status: 'ok' } }));
+  await page.route('**/api/health/ready', r => r.fulfill({ json: { status: 'ok' } }));
   await page.route('**/api/access/integrations', r => r.fulfill({ json: { pdfPig: true } }));
   await page.goto('/login');
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');

@@ -1,4 +1,4 @@
-import { ApplicationConfig } from '@angular/core';
+import { ApplicationConfig, ErrorHandler } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
@@ -43,9 +43,24 @@ const GamexidTheme = definePreset(Aura, {
     },
   },
 });
+class ClientErrors extends ErrorHandler {
+  override handleError(error: unknown) {
+    super.handleError(error);
+    const kind = error instanceof Error ? error.name : 'Error';
+    const route = location.pathname;
+    if (!sessionStorage.getItem('userData')) return;
+    void fetch('/api/client-errors', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Gamexid': '1' },
+      body: JSON.stringify({ kind, route }),
+    }).catch(() => undefined);
+  }
+}
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
+    { provide: ErrorHandler, useClass: ClientErrors },
     provideHttpClient(withInterceptors([(request, next) => next(
       request.url.startsWith('/api/')
         ? request.clone({ withCredentials: true, setHeaders: { 'X-Gamexid': '1' } })

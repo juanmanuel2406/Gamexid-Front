@@ -1,3 +1,4 @@
+import { isEan } from './gamexid-service';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { firstValueFrom, timeout } from 'rxjs';
@@ -103,7 +104,7 @@ export class OrdersService {
   }
 
   private lineaValida(linea: OrderLine): boolean {
-    if (!/^(?:\d{8}|\d{12,14})$/.test(linea.ean) || !linea.name.trim()) {
+    if (!isEan(linea.ean) || !linea.name.trim()) {
       return false;
     }
     if (linea.expected === null || !Number.isSafeInteger(linea.expected) || linea.expected < 1) {
@@ -111,10 +112,7 @@ export class OrdersService {
     }
     const tieneImporte = linea.unitPrice != null || linea.total != null;
     const monedaValida = linea.currency === 'ARS' || linea.currency === 'USD';
-    if (tieneImporte && !monedaValida) {
-      return false;
-    }
-    return true;
+    return !tieneImporte || monedaValida;
   }
 
   private prepararLinea(linea: OrderLine): CreateOrderDto['lines'][number] {

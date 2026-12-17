@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { Catalogo } from '../components-gamexid/productos/catalogo';
+import { Catalogo } from '../features/productos/catalogo';
 import { Workspace } from '../core/workspace';
 @Component({ selector: 'gx-branch-catalog', standalone: true, imports: [Catalogo], template: `
   <section class="panel" style="margin-bottom:24px;padding:20px">

@@ -1,5 +1,20 @@
 # Gamex ID Front
 
+## Versión del 17 de diciembre
+
+Revisá la [guía de operación](https://github.com/juanmanuel2406/Gamexid/blob/main/docs/Operacion.md) para configurar usuarios internos, migración, pruebas y vuelta atrás. El administrador crea las cuentas y asigna sus permisos en Mi cuenta. El acceso requiere usuario y contraseña, sin registro público.
+
+```mermaid
+flowchart LR
+  Web[Angular 20] --> Proxy[Nginx]
+  Proxy --> API[Gamexid.Api]
+  API --> DB[(MySQL)]
+  API --> GC[Gaming City]
+  API --> AI[Gemini]
+```
+
+Usá Node 24. Angular usa el proxy local hacia el puerto 5000. Ejecutá `npm run lint` y `npm run format:check` junto con los comandos siguientes. Playwright usa Edge local y Chromium en CI.
+
 ```sh
 npm ci
 npm start
@@ -26,4 +41,4 @@ actual. Al cambiar la sede se borran la selección, los precios y el presupuesto
 anteriores. Las verificaciones sin evidencia suficiente quedan pendientes.
 
 El backend debe incluir `/api/catalog/products` con IDs locales de sucursal.
-Consultar el [contrato del backend](https://github.com/juanmanuel2406/Gamexid-Back/blob/main/docs/armado-sucursales.md).
+Consultar el [contrato del backend](../backend/docs/armado-sucursales.md).
