@@ -279,9 +279,6 @@
   [draggable]="false"
   [style]="{ width: '520px' }"
   ><p>Registrar {{ total() }} unidades de {{ items().length }} productos en Depósito.</p>
-  <div class="notice">
-    <gx-icon name="lock" />Se registra en MySQL mediante la API de Gamexid. No se envía al ERP.
-  </div>
   <div class="modal-foot">
     <button class="btn-secundario" (click)="confirm.set(false)" [disabled]="saving()">
       Cancelar</button

@@ -25,7 +25,7 @@
 
         <div class="ctas">
           <a class="btn primary" routerLink="/login">Entrar al workspace <gx-icon name="arrow" [size]="17" /></a>
-          <a class="btn" href="#arquitectura"><gx-icon name="route" [size]="17" /> Ver la arquitectura</a>
+          <a class="btn" href="#arquitectura"><gx-icon name="route" [size]="17" /> Ver cómo funciona</a>
         </div>
       </div>
 
@@ -142,12 +142,12 @@
 
   <section class="wrap sec" id="arquitectura" aria-labelledby="arch-t">
     <div class="sec-head">
-      <div class="eyebrow"><span class="rule"></span>Arquitectura</div>
-      <h2 id="arch-t">De la lectura a la base, sin pasos intermedios.</h2>
+      <div class="eyebrow"><span class="rule"></span>Cómo funciona</div>
+      <h2 id="arch-t">Del remito al inventario.</h2>
 
     </div>
-    <div class="arch glass" tabindex="0" role="region" aria-label="Diagrama de arquitectura">
-      <svg viewBox="0 0 960 300" role="img" aria-label="Remito PDF y scanner envían datos a Gamexid.Api, que se conecta con Aiven MySQL y Productos">
+    <div class="arch glass" tabindex="0" role="region" aria-label="Circuito de ingreso">
+      <svg viewBox="0 0 960 300" role="img" aria-label="Gamexid combina la lectura del remito y el escaneo para actualizar el inventario y consultar productos">
         <defs>
           <linearGradient id="home-arch-g" x1="0" x2="1"><stop offset="0" stop-color="#5b3fd0" /><stop offset="1" stop-color="#3f7a52" /></linearGradient>
         </defs>
@@ -155,10 +155,10 @@
         <path class="architecture-path" d="M210 220 C 290 220, 300 150, 380 150" stroke="url(#home-arch-g)" />
         <path class="architecture-path" d="M580 150 C 660 150, 670 80, 750 80" stroke="url(#home-arch-g)" />
         <path class="architecture-path" d="M580 150 C 660 150, 670 220, 750 220" stroke="url(#home-arch-g)" />
-        <g class="node"><rect x="20" y="48" width="190" height="64" rx="12" /><text x="40" y="78">Remito PDF</text><text class="sub" x="40" y="98">PdfPig · extracción</text></g>
+        <g class="node"><rect x="20" y="48" width="190" height="64" rx="12" /><text x="40" y="78">Remito PDF</text><text class="sub" x="40" y="98">Lectura de productos</text></g>
         <g class="node"><rect x="20" y="188" width="190" height="64" rx="12" /><text x="40" y="218">Scanner</text><text class="sub" x="40" y="238">EAN-13 · serial</text></g>
-        <g class="node api"><rect x="380" y="110" width="200" height="80" rx="14" /><text x="400" y="145">Gamexid.Api</text><text class="sub" x="400" y="167">.NET 9 · cookies · X-Gamexid</text></g>
-        <g class="node db"><rect x="750" y="48" width="190" height="64" rx="12" /><text x="770" y="78">Aiven MySQL</text><text class="sub" x="770" y="98">TLS · VerifyFull</text></g>
+        <g class="node api"><rect x="380" y="110" width="200" height="80" rx="14" /><text x="400" y="145">Gamexid</text><text class="sub" x="400" y="167">Control de ingresos</text></g>
+        <g class="node db"><rect x="750" y="48" width="190" height="64" rx="12" /><text x="770" y="78">Inventario</text><text class="sub" x="770" y="98">Stock por sucursal</text></g>
         <g class="node"><rect x="750" y="188" width="190" height="64" rx="12" /><text x="770" y="218">Productos</text><text class="sub" x="770" y="238">GamingCity · lectura</text></g>
         <g class="packets"></g>
       </svg>
@@ -173,8 +173,8 @@
         <span class="gx-logo"><gx-isotype [compact]="true" style="--gx-iso-size: 32px" /><span class="gx-word"><b>GAMEXID</b><small>SERIAL TRACKING</small></span></span>
 
       </div>
-      <div><h2>Producto</h2><ul><li><a routerLink="/">Inicio</a></li><li><a href="#arquitectura">Arquitectura</a></li></ul></div>
-      <div><h2>Plataforma</h2><ul><li>Gamexid.Api · .NET 9</li><li>Aiven MySQL</li></ul></div>
+      <div><h2>Producto</h2><ul><li><a routerLink="/">Inicio</a></li><li><a href="#arquitectura">Cómo funciona</a></li></ul></div>
+      <div><h2>Plataforma</h2><ul><li>Gestión de pedidos</li><li>Inventario</li></ul></div>
       <div><h2>Acceso</h2><ul><li><a routerLink="/login">Entrar</a></li></ul></div>
     </div>
     <div class="foot-bottom"><span>© {{ year }} Gamexid</span><span>EAN-13 · SERIAL · VERIFICADO</span></div>

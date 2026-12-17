@@ -166,7 +166,7 @@
           <input #serialInput class="form-control mono" [(ngModel)]="serialCode" maxlength="100" [readOnly]="busy() || !selectedLine()" (keydown.enter)="captureSerial(serialInput)" />
         </label>
         <button class="btn-primario" (click)="captureSerial(serialInput)" [disabled]="busy() || !selectedLine() || !serialCode.trim()">
-          {{ busy() ? 'Confirmando en Aiven…' : 'Guardar serial' }}
+          {{ busy() ? 'Confirmando…' : 'Guardar serial' }}
         </button>
         @for (line of d.lines; track line.id) {
           @if (line.id === selectedLine()) {

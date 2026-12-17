@@ -156,11 +156,11 @@ export class Login {
     }
     if (estado === 503) {
       return (
-        mensaje || 'La base de datos no está disponible. Revisá la conexión de la API con MySQL.'
+        mensaje || 'El acceso no está disponible por el momento. Intentá de nuevo más tarde.'
       );
     }
     if (estado === 0) {
-      return 'No hay conexión con la API. Verificá que Gamexid.Api esté en ejecución.';
+      return 'Sin conexión. Revisá tu conexión e intentá de nuevo.';
     }
     return mensaje || 'No se pudo iniciar sesión.';
   }

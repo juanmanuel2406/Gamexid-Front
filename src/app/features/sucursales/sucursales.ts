@@ -217,7 +217,7 @@ export class Sucursales implements OnInit {
       this.draft.set(saved);
       this.pedidos.update((all) => all.map((p) => (p.id === saved.id ? saved : p)));
       this.serialCode = '';
-      this.workspace.notify('Serial y recepción guardados en Aiven.');
+      this.workspace.notify('Serial y recepción registrados.');
     } catch (e) {
       this.error.set(this.orders.message(e));
       this.workspace.notify(
@@ -246,7 +246,7 @@ export class Sucursales implements OnInit {
       this.draft.set(saved);
       this.workspace.select(d.branchId);
       this.workspace.notify(
-        'Pedido guardado en Aiven. Ya podés escanear sus productos y seriales.',
+        'Pedido guardado. Ya podés escanear sus productos y seriales.',
       );
       await this.load(1, d.branchId);
     } catch (e) {

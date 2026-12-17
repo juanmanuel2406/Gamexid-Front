@@ -37,7 +37,7 @@
           ><span class="me-text"><b>{{ workspace.user()?.fullName || 'Operador' }}</b><small>{{ workspace.role() }} · {{ workspace.branch()?.name }}</small></span>
         </div>
         @if (workspace.connection() === 'offline') {
-          <p class="offline" role="status"><gx-icon name="alert" [size]="14" />Sin conexión con el servidor</p>
+          <p class="offline" role="status"><gx-icon name="alert" [size]="14" />Sin conexión</p>
         }
         <button class="nav-item logout" (click)="logout()" aria-label="Cerrar sesión">
           <gx-icon name="logout" /><span>Cerrar sesión</span>
@@ -77,7 +77,7 @@
         <i class="loadbar" #loadbar aria-hidden="true"></i>
       </header>
       <main class="contenido">
-        @if (workspace.connection() === 'offline') { <p role="alert">Sin conexión con el servidor.</p> }
+        @if (workspace.connection() === 'offline') { <p role="alert">Sin conexión.</p> }
         <div class="workspace-content"><router-outlet /></div>
         <footer class="workspace-footer">
           <span>Gamexid · Control de inventario serializado</span>

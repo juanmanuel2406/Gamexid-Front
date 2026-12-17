@@ -48,7 +48,7 @@ export class Home implements AfterViewInit, OnDestroy {
   readonly kpis: Kpi[] = [
     { cls: 'kpi-counter-1', label: 'Sedes GamingCity', from: 0, to: 16, note: '16 sedes conectadas · Morón como depósito', icon: 'pin' },
     { cls: 'kpi-counter-2', label: 'Identificadores', from: 0, to: 3, note: 'EAN, SKU y número de serie', icon: 'scan' },
-    { cls: 'kpi-counter-3', label: 'Base central', from: 0, to: 1, note: 'Inventario y pedidos en MySQL', icon: 'database' },
+    { cls: 'kpi-counter-3', label: 'Inventario central', from: 0, to: 1, note: 'Inventario y pedidos por sede', icon: 'database' },
   ];
   readonly stock = [
     { name: 'Belgrano', value: 42 },

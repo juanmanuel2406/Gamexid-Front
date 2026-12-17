@@ -59,7 +59,7 @@ test('API real: sesión, Aiven, sucursales y PdfPig desde Angular, sin guardar d
   await page.goto('/sucursales');
   await page.getByRole('button', { name: 'Nuevo pedido' }).click();
   await page.locator('#pedido-pdf').setInputFiles({ name: 'qa.pdf', mimeType: 'application/pdf', buffer: invoice() });
-  await page.getByRole('button', { name: 'Extraer con PdfPig' }).click();
+  await page.getByRole('button', { name: 'Leer productos del PDF' }).click();
   await expect(page.getByLabel('Pedido', { exact: true })).toHaveValue('2', { timeout: 30000 });
   await expect(page.getByLabel('Precio unitario', { exact: true })).toHaveValue('100');
   await expect(page.getByLabel('Importe', { exact: true })).toHaveValue('200');

@@ -1,5 +1,6 @@
+import { demoInventory, demoProducts } from './demo';
 import { BranchCatalog } from '../../shared/branch-catalog';
-import { Component, ElementRef, Injector, afterNextRender, computed, effect, inject, untracked } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, computed, signal, effect, inject, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { InventoryMovement } from '../../core/gamexid-service';
@@ -37,44 +38,60 @@ export class Dashboard {
   private injector = inject(Injector);
 
   readonly branchName = computed(() => this.workspace.branch()?.name || 'Sucursal');
+  readonly demo = signal(false);
+  readonly week = signal(0);
+  readonly sample = computed(() => this.demo() && this.workspace.isAdmin()
+    ? demoInventory(this.workspace.selectableBranches()) : null);
+  readonly movements = computed(() => this.sample()?.movements ?? this.store.movements());
+  readonly stock = computed(() => this.sample()?.stock ?? this.store.stockByBranch());
+
+  toggleDemo() {
+    this.week.set(0);
+    this.demo.update(active => !active);
+  }
+
   readonly local = computed(() =>
-    this.store.movements().filter(
+    this.movements().filter(
       (m) => m.destinationBranchId === this.workspace.branchId() || m.sourceBranchId === this.workspace.branchId(),
     ),
   );
-  readonly available = computed(() => this.store.stockByBranch().get(this.workspace.branchId()) || 0);
-  readonly networkStock = computed(() => this.store.available().length);
-  readonly weekly = computed(() => {
-    const days = Array.from({ length: 7 }, (_, i) => {
+  readonly available = computed(() => this.stock().get(this.workspace.branchId()) || 0);
+  readonly networkStock = computed(() => this.sample() ? Array.from(this.stock().values()).reduce((n, count) => n + count, 0) : this.store.available().length);
+  readonly history = computed(() => {
+    const days = Array.from({ length: this.sample() ? 28 : 7 }, (_, i) => {
       const d = new Date();
       d.setHours(0, 0, 0, 0);
-      d.setDate(d.getDate() - 6 + i);
+      d.setDate(d.getDate() - (this.sample() ? 27 : 6) + i);
       return d;
     });
     const receipts = this.local().filter((m) => m.type === 'Ingreso' && m.destinationBranchId === this.workspace.branchId());
     return days.map((d) => ({
-      label: d.toLocaleDateString('es-AR', { weekday: 'short' }).replace('.', ''),
+      label: this.sample() ? d.toLocaleDateString('es-AR', { day: 'numeric', month: 'numeric' }) : d.toLocaleDateString('es-AR', { weekday: 'short' }).replace('.', ''),
       count: receipts
         .filter((m) => new Date(m.createdAtUtc).toDateString() === d.toDateString())
         .reduce((n, m) => n + this.quantity(m), 0),
     }));
   });
+  readonly weekly = computed(() => {
+    const end = this.history().length - 7 * this.week();
+    return this.history().slice(end - 7, end);
+  });
   readonly maximum = computed(() => Math.max(4, ...this.weekly().map((d) => d.count)));
-  readonly today = computed(() => this.weekly()[6].count);
-  readonly delta = computed(() => this.weekly()[6].count - this.weekly()[5].count);
+  readonly today = computed(() => this.history().at(-1)!.count);
+  readonly delta = computed(() => this.history().at(-1)!.count - this.history().at(-2)!.count);
   readonly spark = computed(() =>
     this.weekly()
       .map((d, i) => `${(i / 6) * 240},${54 - (d.count / this.maximum()) * 46}`)
       .join(' '),
   );
-  readonly feed = computed(() => this.store.movements().slice(0, 7));
+  readonly feed = computed(() => this.movements().slice(0, 7));
   readonly depotStock = computed(() => {
     const depot = this.workspace.depot();
-    return depot ? this.store.stockByBranch().get(depot.id) || 0 : 0;
+    return depot ? this.stock().get(depot.id) || 0 : 0;
   });
   readonly sedes = computed(() => {
     const depotId = this.workspace.depot()?.id;
-    const stock = this.store.stockByBranch();
+    const stock = this.stock();
     const rows = this.workspace
       .branches()
       .filter((b) => b.id !== depotId && b.isActive)
@@ -130,6 +147,7 @@ export class Dashboard {
     return m.items.reduce((n, i) => n + i.quantity, 0);
   }
   productName(m: InventoryMovement) {
+    if (this.sample()) return demoProducts[m.items[0].productId];
     const first = this.store.productById().get(m.items[0]?.productId);
     const extra = m.items.length > 1 ? ` +${m.items.length - 1}` : '';
     return (first?.name || 'Producto #' + (m.items[0]?.productId ?? '?')) + extra;

@@ -74,7 +74,7 @@ export class InventoryStore {
           this.error.set('');
           this.updatedAt.set(new Date());
         },
-        error: (e) => this.error.set(e?.error?.mensaje || 'No se pudo cargar el inventario desde la API.'),
+        error: (e) => this.error.set(e?.error?.mensaje || 'No se pudo cargar el inventario.'),
       });
   }
 
@@ -92,7 +92,7 @@ export class InventoryStore {
           this.refresh();
         }
       },
-      error: (e) => this.error.set(e?.error?.mensaje || 'Sin respuesta de la API de inventario.'),
+      error: (e) => this.error.set(e?.error?.mensaje || 'No se pudo actualizar el inventario.'),
     });
   }
 

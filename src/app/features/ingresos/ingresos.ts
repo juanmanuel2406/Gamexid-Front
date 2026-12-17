@@ -176,7 +176,7 @@ export class Ingresos implements OnDestroy {
         this.scanLabel.set(e.status === 404 ? 'SIN COINCIDENCIA' : e.status === 409 ? 'CÓDIGO AMBIGUO' : 'ERROR DE CONEXIÓN');
         shake(document.querySelector('.scanner'));
         this.unknown.set(e.status === 404 && isEan(code));
-        this.fail(e.error?.mensaje || 'No se pudo consultar el catálogo. Revisá la conexión con la API.');
+        this.fail(e.error?.mensaje || 'No se pudo consultar el catálogo. Revisá tu conexión e intentá de nuevo.');
       },
     });
   }
@@ -322,7 +322,7 @@ export class Ingresos implements OnDestroy {
           shake(document.querySelector('.receipt-summary'));
           this.fail(
             e.status === 0
-              ? 'No hay conexión con la API. El ingreso no se registró.'
+              ? 'Sin conexión. El ingreso no se registró.'
               : e.error?.mensaje || 'No se pudo registrar el ingreso.',
           );
         },

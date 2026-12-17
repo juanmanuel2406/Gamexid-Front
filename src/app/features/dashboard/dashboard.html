@@ -3,18 +3,26 @@
   <div>
     <p class="eyebrow">Control / Visibilidad operativa</p>
     <h1 class="page-title">Centro de operaciones</h1>
-    <p class="page-sub">{{ branchName() }} · inventario centralizado en MySQL</p>
+    <p class="page-sub">{{ branchName() }} · inventario de la sucursal</p>
   </div>
+  @if (workspace.isAdmin()) {
+    <button class="btn-secundario" (click)="toggleDemo()">
+      {{ sample() ? 'Volver a datos reales' : 'Ver demostración' }}
+    </button>
+  }
 </div>
+@if (sample(); as data) {
+  <div class="notice" role="status">Demostración · {{ data.movements.length }} movimientos simulados en 28 días</div>
+}
 
-@if (store.error() && !store.loaded()) {
+@if (!sample() && store.error() && !store.loaded()) {
   <div class="notice status-error" role="alert">
     <gx-icon name="alert" /><span>{{ store.error() }}</span>
     <button class="btn-secundario retry" (click)="store.refresh()">Reintentar</button>
   </div>
 }
 
-@if (!store.loaded()) {
+@if (!sample() && !store.loaded()) {
   <div class="metrics">
     @for (n of [1, 2, 3, 4]; track n) {
       <div class="skeleton" style="height: 128px"></div>
@@ -51,7 +59,7 @@
     <article class="metric panel">
       <div class="metric-top"><span>Movimientos</span><gx-icon name="swap" /></div>
       <strong [gxCount]="local().length"></strong>
-      <span class="metric-note">historial de esta sede</span>
+      <span class="metric-note">{{ sample() ? 'últimos 28 días en esta sede' : 'historial de esta sede' }}</span>
     </article>
   </section>
 
@@ -62,11 +70,20 @@
           <h2 class="section-title"><gx-icon name="chart" [size]="15" />Volumen de ingreso</h2>
           <p class="page-sub">Unidades registradas por día · {{ branchName() }}</p>
         </div>
-        <span class="tag-gx">Últimos 7 días</span>
+        @if (sample()) {
+          <select aria-label="Semana de demostración" [value]="week()" (change)="week.set(+$any($event.target).value)">
+            <option value="0">Últimos 7 días</option>
+            <option value="1">Hace 1 semana</option>
+            <option value="2">Hace 2 semanas</option>
+            <option value="3">Hace 3 semanas</option>
+          </select>
+        } @else {
+          <span class="tag-gx">Últimos 7 días</span>
+        }
       </div>
-      <div class="chart" role="img" aria-label="Unidades ingresadas en los últimos siete días">
+      <div class="chart" role="img" aria-label="Unidades ingresadas en siete días">
         @for (day of weekly(); track $index; let last = $last) {
-          <div class="chart-column" [class.today]="last">
+          <div class="chart-column" [class.today]="last && week() === 0">
             <span class="chart-value">{{ day.count }}</span>
             <div class="chart-track"><div class="bar" [style.height.%]="(day.count / maximum()) * 100"></div></div>
             <span class="chart-day">{{ day.label }}</span>
@@ -80,11 +97,12 @@
         <div>
           <h2 class="section-title"><gx-icon name="activity" [size]="15" />Actividad de la red</h2>
           <p class="page-sub">
-            Últimos movimientos registrados en la API
-            @if (store.updatedAt(); as t) { · {{ t | date: 'HH:mm:ss' }} }
+            Últimos movimientos
+            @if (!sample() && store.updatedAt(); as t) { · {{ t | date: 'HH:mm:ss' }} }
           </p>
         </div>
-        <span class="live-dot"><i></i>EN VIVO</span>
+        @if (sample()) { <span class="tag-gx">DEMO</span> }
+        @else { <span class="live-dot"><i></i>EN VIVO</span> }
       </div>
       <div class="feed">
         @for (m of feed(); track m.id) {
@@ -116,7 +134,7 @@
           <h2 class="section-title"><gx-icon name="warehouse" [size]="15" />Stock por sede</h2>
 
         </div>
-        <a routerLink="/sedes" class="btn-secundario sm">Ver sedes</a>
+        @if (!sample()) { <a routerLink="/sedes" class="btn-secundario sm">Ver sedes</a> }
       </div>
       @if (workspace.depot(); as depot) {
         <div class="depot-row">
@@ -128,7 +146,7 @@
         @for (row of sedes(); track row.branch.id) {
           <a
             class="s-row"
-            routerLink="/sedes"
+            [routerLink]="sample() ? null : '/sedes'"
             [attr.data-row]="row.branch.id"
             [class.me]="row.branch.id === workspace.branchId()"
             [title]="row.branch.address || ''"

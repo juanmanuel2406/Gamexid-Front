@@ -37,7 +37,7 @@ test('PDF: rechaza archivos falsos y extrae datos bajo botón', async ({ page })
     mimeType: 'application/pdf',
     buffer: invoicePdf(),
   });
-  await page.getByRole('button', { name: 'Extraer con PdfPig' }).click();
+  await page.getByRole('button', { name: 'Leer productos del PDF' }).click();
   await expect(page.getByLabel('EAN', { exact: true })).toHaveValue('7790000000011');
   await expect(page.getByLabel('Producto', { exact: true })).toHaveValue('Notebook 14" 8GB');
   await expect(page.getByLabel('Pedido', { exact: true })).toHaveValue('3');
@@ -99,6 +99,7 @@ test('ingreso manual: depósito, EAN vacío, seriales duplicados y confirmación
   await page.locator('#serial-1').fill('QA-001\nQA-002');
   await page.getByRole('button', { name: 'Cerrar ingreso' }).click();
   await expect(page.locator('.p-dialog')).toBeVisible();
+  await expect(page.locator('.p-dialog')).not.toContainText(/MySQL|ERP|API de Gamexid/i);
   await page.getByRole('button', { name: 'Confirmar', exact: true }).click();
   await expect(page.getByText('Ingreso #1 registrado correctamente.')).toBeVisible();
   await expect(
@@ -156,7 +157,7 @@ test('pedido extraído: conserva borrador al fallar y guarda únicamente los cam
   await page.getByLabel('Referencia del pedido').fill('PDF-001');
   await page.getByLabel('Sucursal de destino').selectOption({ label: 'Belgrano' });
   await page.locator('#pedido-pdf').setInputFiles({ name: 'order.pdf', mimeType: 'application/pdf', buffer: invoicePdf() });
-  await page.getByRole('button', { name: 'Extraer con PdfPig' }).click();
+  await page.getByRole('button', { name: 'Leer productos del PDF' }).click();
   await expect(page.getByLabel('Pedido', { exact: true })).toHaveValue('3');
   await expect(page.getByLabel('Referencia del pedido')).toHaveValue('00012345');
   await expect(page.getByText('Detectada en el PDF')).toBeVisible();
@@ -246,7 +247,7 @@ test('PdfPig requiere botón explícito y completa cantidades sin duplicar líne
     .setInputFiles({ name: 'pedido.pdf', mimeType: 'application/pdf', buffer: invoicePdf() });
   await expect(page.getByLabel('Pedido', { exact: true })).toHaveCount(0);
   expect(sent).toBe(0);
-  await page.getByRole('button', { name: 'Extraer con PdfPig' }).click();
+  await page.getByRole('button', { name: 'Leer productos del PDF' }).click();
   await expect(page.getByLabel('Pedido', { exact: true })).toHaveValue('3');
   await expect(page.getByLabel('EAN', { exact: true })).toHaveCount(1);
   await expect(page.getByText('Verificá el número bajo PEDIDO SUCURSAL')).toBeVisible();
@@ -331,7 +332,7 @@ test('scanner recupera el botón cuando falla la API', async ({ page }) => {
   await page.locator('#ean-scanner-input').fill('NOTE-001');
   await page.getByRole('button', { name: 'Agregar', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Agregar', exact: true })).toBeEnabled();
-  await expect(page.getByText('MySQL no disponible').first()).toBeVisible();
+  await expect(page.getByText('El servicio no está disponible. Intentá de nuevo más tarde.').first()).toBeVisible();
 });
 
 test('isotipo en la barra lateral y en login, con referencias SVG válidas', async ({ page }) => {
@@ -425,7 +426,7 @@ test('otro PDF no conserva una referencia detectada del documento anterior', asy
   await page.goto('/sucursales');
   await page.getByRole('button', { name: 'Nuevo pedido' }).click();
   await page.locator('#pedido-pdf').setInputFiles({ name: 'primero.pdf', mimeType: 'application/pdf', buffer: invoicePdf() });
-  await page.getByRole('button', { name: 'Extraer con PdfPig' }).click();
+  await page.getByRole('button', { name: 'Leer productos del PDF' }).click();
   await expect(page.getByLabel('Referencia del pedido')).toHaveValue('00012345');
   await page.locator('#pedido-pdf').setInputFiles({ name: 'segundo.pdf', mimeType: 'application/pdf', buffer: invoicePdf() });
   await expect(page.getByLabel('Referencia del pedido')).toHaveValue('');
@@ -439,7 +440,7 @@ test('PDF adjunto queda dentro de su columna y no tapa los datos del pedido', as
   await page.getByLabel('Sucursal de destino').selectOption({label:'Belgrano'});
   await page.locator('#pedido-pdf').setInputFiles({name:'Pedido_Sucursal_A00010-00020177_archivo_con_nombre_largo.pdf',mimeType:'application/pdf',buffer:invoicePdf()});
   await expect(page.getByAltText('Vista previa de la página del pedido')).toBeVisible();
-  await page.getByRole('button', {name:'Extraer con PdfPig'}).click();
+  await page.getByRole('button', {name:'Leer productos del PDF'}).click();
   await expect(page.getByLabel('Producto',{exact:true})).toHaveValue('Notebook 14" 8GB');
   for (const width of [1258,1440,390]) {
     await page.setViewportSize({width,height:760});
@@ -465,7 +466,7 @@ test('código y cantidad sugeridos requieren confirmación y se descartan con ot
   await page.goto('/sucursales'); await page.getByRole('button',{name:'Nuevo pedido'}).click();
   await page.getByLabel('Sucursal de destino').selectOption({label:'Belgrano'});
   await page.locator('#pedido-pdf').setInputFiles({name:'primero.pdf',mimeType:'application/pdf',buffer:invoicePdf()});
-  await page.getByRole('button',{name:'Extraer con PdfPig'}).click();
+  await page.getByRole('button',{name:'Leer productos del PDF'}).click();
   await expect(page.getByLabel('EAN',{exact:true})).toHaveValue('47110859401792');
   await page.getByRole('button',{name:'Confirmar código y cantidad'}).click();
   await expect(page.getByLabel('EAN',{exact:true})).toHaveValue('4711085940179');
@@ -501,4 +502,24 @@ test('conteo físico informa seriales faltantes y sobrantes', async ({ page }) =
 test('una dirección desconocida muestra el error 404', async ({ page }) => {
   await page.goto('/sin-ruta');
   await expect(page.getByRole('heading', {name: /404/})).toBeVisible();
+});
+test('demostración aislada de los movimientos reales', async ({ page }) => {
+  await page.goto('/dashboard');
+  await page.getByRole('button', {name:'Ver demostración'}).click();
+  await expect(page.getByText(/movimientos simulados en 28 días/)).toBeVisible();
+  await expect(page.locator('.feed-item')).toHaveCount(7);
+  await expect(page.locator('.live-dot')).toHaveCount(0);
+  const labels = await page.locator('.chart-day').allTextContents();
+  await page.getByLabel('Semana de demostración').selectOption('3');
+  await expect(page.locator('.chart-day').first()).not.toHaveText(labels[0]);
+  await page.getByRole('button',{name:'Volver a datos reales'}).click();
+  await expect(page.locator('.feed-item')).toHaveCount(0);
+  await expect(page.locator('.live-dot')).toBeVisible();
+});
+
+test('un operador solo ve su panel real', async ({ page }) => {
+  await page.route('**/api/access/me', r => r.fulfill({json:{id:7, fullName:'QA', role:'Operator',branchId:2}}));
+  await page.goto('/dashboard');
+  await expect(page.locator('.page-title')).toHaveText('Centro de operaciones');
+  await expect(page.getByRole('button', { name:'Ver demostración' })).toHaveCount(0);
 });

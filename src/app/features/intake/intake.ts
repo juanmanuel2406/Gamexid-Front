@@ -99,7 +99,7 @@ export class Intake implements OnDestroy {
       if (this.destroyed) return;
       this.source.set('preview');
       this.parsed.emit({ file, lines: [], source: 'preview' });
-      this.message.set('PDF adjunto. Pulsá «Extraer con PdfPig» para leer productos, cantidades y precios.');
+      this.message.set('PDF adjunto. Pulsá «Leer productos del PDF» para leer productos, cantidades y precios.');
     } catch (e) {
       this.message.set(e instanceof Error ? e.message : 'No se pudo leer el PDF.');
       await this.task?.destroy().catch(() => {});

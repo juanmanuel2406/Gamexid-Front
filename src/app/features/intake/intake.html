@@ -31,11 +31,11 @@
       (click)="extract(laser)"
       [disabled]="!workspace.pdfPig() || busy()"
     >
-      <gx-icon name="file" />{{ busy() ? 'Procesando…' : 'Extraer con PdfPig' }}
+      <gx-icon name="file" />{{ busy() ? 'Procesando…' : 'Leer productos del PDF' }}
     </button>
   </div>
   @if (!workspace.pdfPig()) {
-    <p class="muted text-xs mb-4">La extracción de PDF no está disponible. Revisá la conexión con la API.</p>
+    <p class="muted text-xs mb-4">La extracción de PDF no está disponible. Revisá tu conexión e intentá de nuevo.</p>
   }
   <div class="document-split">
     <section class="document-pane">

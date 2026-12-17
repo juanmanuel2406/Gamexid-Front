@@ -6,6 +6,8 @@
   gap: 14px;
 }
 .page-head {
+  flex-wrap: wrap;
+  gap: 10px;
   margin-bottom: 8px;
 }
 .retry {
@@ -262,4 +264,15 @@
   .s-row {
     grid-template-columns: minmax(0, 110px) 1fr 36px;
   }
+}
+
+.panel-header select {
+  font: inherit;
+  font-size: 12px;
+  color: inherit;
+  background: var(--k-paper);
+  border: 1px solid var(--k-line);
+  border-radius: 6px;
+  padding: 6px;
+  max-width: 100%;
 }
