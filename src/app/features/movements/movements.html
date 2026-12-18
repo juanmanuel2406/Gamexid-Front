@@ -1,5 +1,4 @@
 <div class="page-head">
-  <button class="btn-secundario" (click)="print()">Imprimir o guardar PDF</button>
   <button class="btn-secundario" [disabled]="store.page() === 1 || store.loading()" (click)="store.changePage(-1)">Anterior</button>
   <span>Página {{ store.page() }}</span>
   <button class="btn-secundario" [disabled]="store.movements().length < 100 || store.loading()" (click)="store.changePage(1)">Siguiente</button>

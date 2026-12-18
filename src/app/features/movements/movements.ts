@@ -18,8 +18,6 @@ type Scope = 'sede' | 'red';
   styleUrl: './movements.css',
 })
 export class Movements {
-  print() { window.print(); }
-
   ngOnDestroy() {
     if (this.store.page() > 1) this.store.refresh();
   }
