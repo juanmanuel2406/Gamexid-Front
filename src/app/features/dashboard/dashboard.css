@@ -276,3 +276,24 @@
   padding: 6px;
   max-width: 100%;
 }
+
+.comparison { padding: 16px; }
+.panel-header { flex-wrap: wrap; }
+.compare-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, minmax(60px, 18%));
+  width: 100%;
+  padding: 10px 4px;
+  text-align: right;
+  font: inherit;
+  font-size: clamp(11px, 1.5vw, 14px);
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--k-line);
+}
+.compare-row span:first-child { text-align: left; overflow-wrap: anywhere; }
+button.compare-row { cursor: pointer; }
+button.compare-row:hover, .compare-row[aria-expanded=true] { background: var(--k-brand-bg); }
+.detail { color: var(--gx-muted); padding-left: 12px; }

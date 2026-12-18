@@ -1,4 +1,4 @@
-<gx-branch-catalog />
+@if (!sample()) { <gx-branch-catalog /> }
 <div class="page-head">
   <div>
     <p class="eyebrow">Control / Visibilidad operativa</p>
@@ -34,7 +34,7 @@
     <article class="metric panel">
       <div class="metric-top"><span>Unidades disponibles</span><gx-icon name="package" /></div>
       <strong [gxCount]="available()"></strong>
-      <span class="metric-note"><span class="tag-gx ok"><span class="dot"></span>en sede</span> seriales activos</span>
+      <span class="metric-note"><span class="tag-gx ok"><span class="dot"></span>en sede</span> {{ sample() ? 'unidades simuladas' : 'seriales activos' }}</span>
     </article>
     <article class="metric panel">
       <div class="metric-top"><span>Ingresadas hoy</span><gx-icon name="scan" /></div>
@@ -54,7 +54,7 @@
     <article class="metric panel">
       <div class="metric-top"><span>Stock en la red</span><gx-icon name="pin" /></div>
       <strong [gxCount]="networkStock()"></strong>
-      <span class="metric-note">{{ workspace.branches().length }} sedes · 1 depósito</span>
+      <span class="metric-note">{{ workspace.branches().length }} sedes en total</span>
     </article>
     <article class="metric panel">
       <div class="metric-top"><span>Movimientos</span><gx-icon name="swap" /></div>
@@ -95,7 +95,7 @@
     <section class="panel" data-enter>
       <div class="panel-header">
         <div>
-          <h2 class="section-title"><gx-icon name="activity" [size]="15" />Actividad de la red</h2>
+          <h2 class="section-title"><gx-icon name="activity" [size]="15" />{{ sample() ? 'Actividad de la sede' : 'Actividad de la red' }}</h2>
           <p class="page-sub">
             Últimos movimientos
             @if (!sample() && store.updatedAt(); as t) { · {{ t | date: 'HH:mm:ss' }} }
@@ -127,6 +127,38 @@
     </section>
   </div>
 
+  @if (sample()) {
+    <section class="panel comparison">
+      <div class="panel-header">
+        <div>
+          <h2 class="section-title">Comparación por sede · Demo</h2>
+          <p class="page-sub">Unidades en 28 días · Elegí una sede para ver su detalle.</p>
+        </div>
+        <select #filter aria-label="Comparar producto" (change)="product.set(+filter.value); expanded.set(null)">
+          <option value="-1">Todos los productos</option>
+          @for (name of products; track name) { <option [value]="$index">{{ name }}</option> }
+        </select>
+      </div>
+      <div class="compare-row"><span>Sede</span><span>Ingresos</span><span>Ventas</span><span>Disponible</span></div>
+      @for (row of comparison(); track row.branch.id) {
+        <button class="compare-row" [attr.aria-expanded]="expanded() === row.branch.id"
+          (click)="expanded.set(expanded() === row.branch.id ? null : row.branch.id)">
+          <span>{{ expanded() === row.branch.id ? '−' : '+' }} {{ row.branch.name }}</span>
+          <span>{{ row.received }}</span><span>{{ row.sold }}</span><strong>{{ row.available }}</strong>
+        </button>
+        @if (expanded() === row.branch.id) {
+          @for (item of row.items; track item.name) {
+            @if (product() === -1 || product() === $index) {
+              <div class="compare-row detail">
+                <span>{{ item.name }}</span><span>{{ item.received }}</span>
+                <span>{{ item.sold }}</span><span>{{ item.received - item.sold }}</span>
+              </div>
+            }
+          }
+        }
+      }
+    </section>
+  } @else {
   <div class="stock-full">
     <section class="panel" data-enter>
       <div class="panel-header">
@@ -134,7 +166,7 @@
           <h2 class="section-title"><gx-icon name="warehouse" [size]="15" />Stock por sede</h2>
 
         </div>
-        @if (!sample()) { <a routerLink="/sedes" class="btn-secundario sm">Ver sedes</a> }
+        <a routerLink="/sedes" class="btn-secundario sm">Ver sedes</a>
       </div>
       @if (workspace.depot(); as depot) {
         <div class="depot-row">
@@ -146,7 +178,7 @@
         @for (row of sedes(); track row.branch.id) {
           <a
             class="s-row"
-            [routerLink]="sample() ? null : '/sedes'"
+            routerLink="/sedes"
             [attr.data-row]="row.branch.id"
             [class.me]="row.branch.id === workspace.branchId()"
             [title]="row.branch.address || ''"
@@ -163,4 +195,5 @@
     </section>
 
   </div>
+  }
 }

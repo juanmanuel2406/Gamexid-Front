@@ -45,7 +45,20 @@ export class Dashboard {
   readonly movements = computed(() => this.sample()?.movements ?? this.store.movements());
   readonly stock = computed(() => this.sample()?.stock ?? this.store.stockByBranch());
 
+  readonly products = demoProducts;
+  readonly product = signal(-1);
+  readonly expanded = signal<number | null>(null);
+  readonly comparison = computed(() => {
+    const rows = (this.sample()?.rows ?? []).map(row => {
+      const { received, sold } = row.items[this.product()] ?? row;
+      return { ...row, received, sold, available: received - sold };
+    });
+    return rows.sort((a, b) => b.available - a.available || a.branch.name.localeCompare(b.branch.name));
+  });
+
   toggleDemo() {
+    this.product.set(-1);
+    this.expanded.set(null);
     this.week.set(0);
     this.demo.update(active => !active);
   }
@@ -84,7 +97,7 @@ export class Dashboard {
       .map((d, i) => `${(i / 6) * 240},${54 - (d.count / this.maximum()) * 46}`)
       .join(' '),
   );
-  readonly feed = computed(() => this.movements().slice(0, 7));
+  readonly feed = computed(() => (this.sample() ? this.local() : this.movements()).slice(0, 7));
   readonly depotStock = computed(() => {
     const depot = this.workspace.depot();
     return depot ? this.stock().get(depot.id) || 0 : 0;
