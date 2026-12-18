@@ -1,7 +1,5 @@
 
 /dist
-/test-results
-/playwright-report
 /tmp
 /out-tsc
 /bazel-out
@@ -36,4 +34,3 @@ __screenshots__/
 
 .DS_Store
 Thumbs.db
-/test-results-*/

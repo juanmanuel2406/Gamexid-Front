@@ -13,13 +13,12 @@ flowchart LR
   API --> AI[Gemini]
 ```
 
-Usá Node 24. Angular usa el proxy local hacia el puerto 5000. Ejecutá `npm run lint` y `npm run format:check` junto con los comandos siguientes. Playwright usa Edge local y Chromium en CI.
+Usá Node 24. Angular usa el proxy local hacia el puerto 5000. Ejecutá `npm run lint` y `npm run format:check` junto con los comandos siguientes.
 
 ```sh
 npm ci
 npm start
 npm run build
-npm test
 ```
 
 El asistente está disponible en Productos y Pedidos. Envía el contexto y las
